@@ -8,9 +8,19 @@ import { ProjectedLine, bboxOf, easeOutCubic, expandBbox, type LngLat } from './
 
 const SRC = 'env-glow-src';
 const LAYER = 'env-glow-buildings';
-const MAX_FEATURES = 900;
-/** На скільки метрів «оболонка» світіння ширша й вища за будівлю — щоб не було z-fighting. */
+const MAX_FEATURES = 2400;
+/** На скільки метрів «оболонка» світіння ширша за будівлю — щоб не було z-fighting. */
 const SHELL_M = 0.6;
+/**
+ * Світло йде знизу, з вулиці: фасад ділимо на яруси за висотою (м),
+ * і кожен вищий ярус отримує менше світла. Дах не підсвічується.
+ */
+const TIERS: { from: number; to: number; k: number }[] = [
+  { from: 0, to: 9, k: 1 },
+  { from: 9, to: 20, k: 0.62 },
+  { from: 20, to: 36, k: 0.34 },
+  { from: 36, to: 60, k: 0.14 },
+];
 
 type Ring = Position[];
 
@@ -76,11 +86,11 @@ export class EnvironmentalGlow {
       'interpolate',
       ['linear'],
       ['*', ['get', 'g'], k],
-      0, '#1C1A19',
-      0.2, '#2E1D12',
-      0.45, '#5A2D0E',
-      0.7, '#93470D',
-      1, '#D8680F',
+      0, '#1B1A19',
+      0.2, '#261A12',
+      0.45, '#3D2213',
+      0.7, '#5E3011',
+      1, '#8A4310',
     ];
   }
 
@@ -148,11 +158,15 @@ export class EnvironmentalGlow {
       const glow = Math.pow(1 - d / ENV_GLOW_RADIUS_M, 1.6);
       if (glow < 0.04) continue;
 
-      out.push({
-        type: 'Feature',
-        properties: { g: +glow.toFixed(3), h: h + SHELL_M, b: Number(f.properties?.render_min_height ?? 0) },
-        geometry: inflate(g, c, line.project),
-      });
+      const base = Number(f.properties?.render_min_height ?? 0);
+      const geometry = inflate(g, c, line.project);
+      for (const t of TIERS) {
+        const from = Math.max(base, t.from);
+        const to = Math.min(h, t.to);
+        const tg = glow * t.k;
+        if (to - from < 0.5 || tg < 0.04) continue;
+        out.push({ type: 'Feature', properties: { g: +tg.toFixed(3), h: to, b: from }, geometry });
+      }
     }
 
     out.sort((a, b) => (b.properties!.g as number) - (a.properties!.g as number));

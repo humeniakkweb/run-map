@@ -40,8 +40,8 @@ export function createMapStyle(): StyleSpecification {
     },
     light: {
       anchor: 'viewport',
-      color: '#ffd9bd',
-      intensity: 0.28,
+      color: '#ffffff',
+      intensity: 0.18,
       position: [1.4, 210, 38],
     },
     sky: {
