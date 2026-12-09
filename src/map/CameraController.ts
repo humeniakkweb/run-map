@@ -113,11 +113,16 @@ export class CameraController {
         }
       }
     }
-    this.map.fitBounds(b, {
-      padding,
-      pitch: this.mode === '3d' ? 52 : 0,
+    // cameraForBounds рахує кадр для пласкої камери; з нахилом ближня частина маршруту
+    // «розтягується» до низу екрана, тож трохи віддаляємо, щоб маршрут влазив повністю.
+    const cam = this.map.cameraForBounds(b, { padding, bearing });
+    if (!cam) return;
+    const tilt = this.mode === '3d' ? 52 : 0;
+    this.map.easeTo({
+      center: cam.center,
+      zoom: Math.min(16.4, (cam.zoom ?? 15) - (tilt ? 0.45 : 0)),
       bearing,
-      maxZoom: 16.4,
+      pitch: tilt,
       duration: 1600,
       essential: true,
     });
