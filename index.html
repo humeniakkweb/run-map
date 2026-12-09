@@ -1,115 +1,19 @@
 <!doctype html>
 <html lang="uk">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0d">
-<title>Карта</title>
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
-<style>
-  :root { --bg: #0b0b0d; --frame-w: 430px; --frame-h: 932px; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #f2f2f3; }
-
-  /* Мобільна колонка: на телефоні — весь екран, на ПК — по центру */
-  .app {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    margin: 0 auto;
-    overflow: hidden;
-    background: var(--bg);
-  }
-  @media (min-width: 600px) {
-    body { display: grid; place-items: center; background: #050506; }
-    .app {
-      width: var(--frame-w);
-      height: min(var(--frame-h), calc(100dvh - 48px));
-      border-radius: 36px;
-      box-shadow: 0 0 0 1px #222227, 0 30px 80px rgba(0, 0, 0, .6);
-    }
-  }
-
-  #map { position: absolute; inset: 0; }
-  #map:focus { outline: none; }
-
-  /* Поки карта вантажиться */
-  .loader {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    background: var(--bg); transition: opacity .6s ease; z-index: 2; pointer-events: none;
-  }
-  .loader.hide { opacity: 0; }
-  .loader span {
-    width: 34px; height: 34px; border-radius: 50%;
-    border: 3px solid #2a2a2e; border-top-color: #ff5a1f;
-    animation: spin .9s linear infinite;
-  }
-  .loader p { margin: 0; padding: 24px; text-align: center; font-size: 15px; line-height: 1.5; color: #b4b4ba; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .loader span { animation: none; } }
-
-  /* Компактна атрибуція Mapbox (обов'язкова за умовами Mapbox) */
-  .mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right { margin-bottom: env(safe-area-inset-bottom); }
-</style>
-</head>
-<body>
-<main class="app">
-  <div id="map" aria-label="3D-карта міста"></div>
-  <div class="loader" id="loader"><span aria-hidden="true"></span></div>
-</main>
-
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
-<script>
-{
-  const loader = document.getElementById('loader');
-
-  if (!window.mapboxgl) {
-    loader.innerHTML = '<p>Не вдалося завантажити карту. Перевір інтернет-з\'єднання.</p>';
-  } else {
-    mapboxgl.accessToken = 'pk.eyJ1IjoiZ3VtZW55YWt2YXN5YTIwMDQiLCJhIjoiY214ZndtdnIwMDA0YTJ3c2FudDQ3Z3gwNyJ9.JWOmMtTFts5BCx5QghqBWQ';
-
-    const map = new mapboxgl.Map({
-      container: 'map',
-      style: 'mapbox://styles/gumenyakvasya2004/cmxfwnypd000i01sge47gewlh?fresh=true',
-      center: [2.289783, 48.86072],
-      zoom: 15.93,
-      bearing: 0,
-      pitch: 75,
-      maxPitch: 85,
-      antialias: true,
-      attributionControl: false,
-      // рух по карті: перетягування, поворот, нахил, масштаб
-      dragPan: true,
-      dragRotate: true,      // ПК: права кнопка або Ctrl + перетягування
-      touchZoomRotate: true, // телефон: двома пальцями — масштаб і поворот
-      touchPitch: true,      // телефон: двома пальцями вгору/вниз — нахил
-      scrollZoom: true,
-      keyboard: true,
-      doubleClickZoom: true
-    });
-
-    map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
-
-    map.on('load', () => {
-      loader.classList.add('hide');
-      setTimeout(() => loader.remove(), 700);
-    });
-
-    map.on('error', (e) => {
-      if (map.loaded()) return;
-      const msg = e && e.error && e.error.status === 401
-        ? 'Токен Mapbox не підходить для цього домену.'
-        : 'Не вдалося завантажити стиль карти.';
-      loader.classList.remove('hide');
-      loader.innerHTML = '<p>' + msg + '</p>';
-    });
-
-    // карта підлаштовується під зміну розміру вікна / колонки
-    new ResizeObserver(() => map.resize()).observe(document.querySelector('.app'));
-  }
-}
-</script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080808" />
+    <title>PLUGO · 3D Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Manrope:wght@400;500;600;700;800&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

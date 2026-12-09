@@ -1,0 +1,206 @@
+/*
+  PLUGO · Stage 01 — UI поверх карти.
+  Темне скло: напівпрозорі картки з розмиттям, помаранчевий акцент #FF7800 тільки для активного.
+*/
+:root {
+  --bg: #080808;
+  --glass: rgba(16, 16, 17, 0.72);
+  --glass-strong: rgba(16, 16, 17, 0.86);
+  --line: rgba(255, 255, 255, 0.09);
+  --ink: #f2f2f3;
+  --muted: #a3a3aa;
+  --accent: #ff7800;
+  --core: #ffe0b8;
+  --on-accent: #160a00;
+  --radius: 18px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+body { font: 15px/1.45 Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.num { font-family: Doto, ui-monospace, monospace; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.num--accent { color: var(--accent); }
+
+.plugo { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
+.plugo__map { position: absolute; inset: 0; }
+
+/* ── бренд ── */
+.brand {
+  position: absolute; top: calc(14px + var(--safe-t)); left: 14px; z-index: 5;
+  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px;
+  border-radius: 14px; background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.brand__mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--accent); color: var(--on-accent); }
+.brand__name { font-weight: 800; letter-spacing: 0.14em; font-size: 13px; }
+.brand__chip { font-size: 11px; color: var(--muted); padding-left: 8px; border-left: 1px solid var(--line); }
+
+/* ── керування ── */
+.controls {
+  position: absolute; z-index: 5; right: 12px; top: calc(70px + var(--safe-t));
+  display: flex; flex-direction: column; gap: 8px;
+}
+.controls__group {
+  display: flex; flex-direction: column; padding: 3px; gap: 2px; border-radius: 15px;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.controls button {
+  width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent;
+  display: grid; place-items: center; color: #e6e6e9; transition: background .2s, color .2s;
+}
+.controls button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); }
+.controls button:disabled { opacity: .35; cursor: default; }
+.controls button.is-on { background: var(--accent); color: var(--on-accent); }
+.controls__seg button { font-size: 13px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
+.compass svg { transition: transform .15s linear; }
+
+/* ── підказки ── */
+.hint {
+  position: absolute; z-index: 4; left: 50%; bottom: calc(40px + var(--safe-b)); transform: translateX(-50%);
+  margin: 0; padding: 10px 16px; border-radius: 999px; white-space: nowrap;
+  font-size: 13px; font-weight: 600; color: #d8d8dc;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: fade-up .5s ease both;
+}
+.hint--cine { color: var(--core); border-color: rgba(255, 120, 0, .4); }
+
+/* ── маркери станцій ── */
+.plugo-marker {
+  position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: transparent;
+  display: grid; place-items: center; cursor: pointer;
+}
+.plugo-marker__ring {
+  position: absolute; width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(14, 14, 15, .9); border: 1.5px solid #4a4a4f;
+  transition: transform .25s, border-color .25s, background .25s;
+}
+.plugo-marker__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #e9e9ec; transition: background .25s; }
+.plugo-marker--limited .plugo-marker__dot { background: #ffb36b; }
+.plugo-marker--busy .plugo-marker__dot { background: #7b7b82; }
+.plugo-marker--offline .plugo-marker__dot { background: #3e3e43; box-shadow: inset 0 0 0 1.5px #7b7b82; }
+.plugo-marker:hover .plugo-marker__ring { transform: scale(1.15); border-color: #8a8a90; }
+.plugo-marker__kw {
+  position: absolute; left: 50%; bottom: 40px; transform: translate(-50%, 6px); opacity: 0;
+  padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+  font: 900 13px Doto, ui-monospace, monospace; color: var(--on-accent); background: var(--accent);
+  transition: opacity .25s, transform .25s; pointer-events: none;
+}
+.plugo-marker__kw small { font: 700 9px Manrope, sans-serif; margin-left: 2px; }
+.plugo-marker__pulse { position: absolute; width: 22px; height: 22px; border-radius: 50%; opacity: 0; }
+
+.plugo-marker.is-selected .plugo-marker__ring {
+  transform: scale(1.2); border-color: var(--accent); background: #1d0f04;
+  box-shadow: 0 0 14px 4px rgba(255, 120, 0, .55), 0 0 40px 10px rgba(255, 120, 0, .25);
+}
+.plugo-marker.is-selected .plugo-marker__dot { background: var(--core); box-shadow: 0 0 8px 2px var(--accent); }
+.plugo-marker.is-selected .plugo-marker__kw { opacity: 1; transform: translate(-50%, 0); }
+.plugo-marker.is-selected .plugo-marker__pulse { background: var(--accent); animation: pulse 1.8s ease-out infinite; }
+
+.plugo-start { display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.plugo-start__dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #080808; box-shadow: 0 0 0 2px #fff, 0 0 16px 4px rgba(255, 255, 255, .25); }
+.plugo-start__label {
+  font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+  background: rgba(16, 16, 17, .85); border: 1px solid var(--line); color: #d8d8dc; white-space: nowrap;
+}
+
+/* ── картка станції ── */
+.popup {
+  position: absolute; z-index: 6; left: 10px; right: 10px; bottom: calc(10px + var(--safe-b));
+  padding: 16px 16px 14px; border-radius: 24px;
+  background: var(--glass-strong); border: 1px solid var(--line);
+  backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+  animation: popup-in .45s cubic-bezier(.2, .9, .25, 1.05) both;
+  max-height: calc(100dvh - 90px); overflow-y: auto;
+}
+.popup__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.popup__meta { display: flex; align-items: center; gap: 8px; }
+.popup__title { margin: 8px 0 2px; font-size: 21px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+.popup__addr { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04); display: grid; place-items: center;
+}
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #e3e3e6; }
+.status__dot { width: 8px; height: 8px; border-radius: 50%; background: #e9e9ec; }
+.status--available .status__dot { background: #7ee2a8; }
+.status--limited .status__dot { background: #ffb36b; }
+.status--busy .status__dot { background: #ff6b5c; }
+.status--offline .status__dot { background: #6b6b70; }
+.demo-badge {
+  font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 6px; color: var(--core); background: rgba(255, 120, 0, .14); border: 1px solid rgba(255, 120, 0, .35);
+}
+
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.stat { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); min-width: 0; }
+.stat dt { font-size: 11px; color: var(--muted); }
+.stat dd { margin: 4px 0 0; display: flex; align-items: baseline; gap: 4px; }
+.stat dd .num { font-size: 24px; line-height: 1; }
+.stat dd small { font-size: 11px; color: var(--muted); }
+.stat__text { font-size: 14px; font-weight: 700; }
+
+.route { min-height: 66px; padding: 12px; border-radius: 14px; background: rgba(255, 120, 0, .06); border: 1px solid rgba(255, 120, 0, .22); margin-bottom: 12px; }
+.route__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.route__label { font-size: 11px; color: var(--muted); }
+.route__value { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; }
+.route__value .num { font-size: 28px; line-height: 1; }
+.route__value small { font-size: 12px; color: var(--muted); }
+.route__from { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
+.route__loading { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; color: #d8d8dc; }
+.route__error { display: flex; gap: 10px; color: #ffcf9e; font-size: 13px; }
+.route__error svg { flex: none; margin-top: 2px; }
+.route__error p { margin: 0 0 4px; }
+.link-btn { border: 0; background: none; padding: 6px 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px;
+  border: 0; border-radius: 15px; background: var(--accent); color: var(--on-accent);
+  font-weight: 800; font-size: 15px; text-decoration: none;
+  box-shadow: 0 8px 30px rgba(255, 120, 0, .25);
+}
+
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .15); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+.spinner--lg { width: 34px; height: 34px; border-width: 3px; }
+
+.overlay { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; align-content: center; gap: 14px; background: var(--bg); text-align: center; padding: 24px; }
+.overlay--error p { margin: 0; max-width: 300px; color: #d8d8dc; }
+.overlay--error .btn-primary { width: auto; padding: 0 22px; }
+
+/* атрибуція MapLibre — у темній палітрі */
+.maplibregl-ctrl-attrib { background: rgba(8, 8, 8, .72) !important; font-size: 10px; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib-inner { color: #9a9aa0 !important; }
+.maplibregl-ctrl-attrib a { color: #a8a8ae !important; }
+.maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.6); }
+.maplibregl-ctrl-bottom-left { margin-bottom: var(--safe-b); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes popup-in { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ── десктоп ── */
+@media (min-width: 720px) {
+  .brand { top: 20px; left: 20px; }
+  .controls { top: auto; right: auto; left: 50%; bottom: 24px; transform: translateX(-50%); flex-direction: row; }
+  .controls__group { flex-direction: row; }
+  .hint { bottom: 92px; }
+  .popup { left: auto; right: 20px; top: 20px; bottom: auto; width: 360px; max-height: calc(100dvh - 40px); }
+}
+
+/* мобільний: коли відкрита картка, підказка й нижні контроли не потрібні */
+/* мобільний: з відкритою карткою лишаємо тільки 2D/3D і компас — решта ховається, щоб не перекривалось */
+@media (max-width: 719px) {
+  .has-popup .controls__group--extra { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
