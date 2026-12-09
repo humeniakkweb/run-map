@@ -71,7 +71,8 @@ export function MapLayer() {
 
   return (
     <div className="absolute inset-0">
-      <div ref={el} className="absolute inset-0" aria-label="3D-карта Києва" />
+      {/* MapLibre ставить контейнеру position: relative — тому розмір задаємо через h-full, а не inset */}
+      <div ref={el} className="h-full w-full" aria-label="3D-карта Києва" />
       {fatal && (
         <div role="alert" className="absolute inset-0 z-10 grid place-items-center bg-bg p-8 text-center text-[15px] text-muted">
           {fatal}
