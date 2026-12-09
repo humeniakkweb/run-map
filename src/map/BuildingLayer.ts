@@ -44,7 +44,8 @@ export class BuildingLayer {
         type: 'fill-extrusion',
         source: SOURCE_ID,
         'source-layer': 'building',
-        minzoom: 13,
+        // на z13 у тайлах лише злиті контури без висот — показуємо будівлі з z14
+        minzoom: 14,
         filter: ['!=', ['get', 'hide_3d'], true],
         paint: {
           'fill-extrusion-color': PALETTE.building,
@@ -62,7 +63,7 @@ export class BuildingLayer {
         type: 'fill-extrusion',
         source: SOURCE_ID,
         'source-layer': 'building',
-        minzoom: 13,
+        minzoom: 14,
         filter: ['!=', ['get', 'hide_3d'], true],
         paint: {
           'fill-extrusion-color': PALETTE.roof,

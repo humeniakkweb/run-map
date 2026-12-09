@@ -132,6 +132,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 .popup__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .popup__meta { display: flex; align-items: center; gap: 8px; }
+.popup__actions { display: flex; align-items: center; gap: 6px; }
+.details-btn { display: none; height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); font-size: 12px; font-weight: 700; color: var(--ink); }
 .popup__title { margin: 8px 0 2px; font-size: 21px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
 .popup__addr { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
@@ -222,6 +224,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   .route__value .num { font-size: 22px; }
   .route__from { margin-top: 4px; font-size: 10.5px; }
   .btn-primary { height: 44px; }
+  .details-btn { display: block; }
+  .popup.is-collapsed .popup__addr,
+  .popup.is-collapsed .chips,
+  .popup.is-collapsed .stats { display: none; }
+  .popup.is-collapsed .popup__title { margin-bottom: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

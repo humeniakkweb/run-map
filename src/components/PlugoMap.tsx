@@ -63,7 +63,7 @@ export function PlugoMap() {
     }
     engineRef.current = engine;
     // ?debug — доступ до engine з консолі для QA
-    if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) {
+    if (import.meta.env?.DEV || new URLSearchParams(location.search).has('debug')) {
       (window as unknown as { __plugo?: MapEngine }).__plugo = engine;
     }
 

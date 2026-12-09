@@ -153,6 +153,9 @@ export class MapEngine {
       const [route] = await Promise.all([this.routes.getDrivingRoute(START_POINT.lngLat, s.lngLat, abort.signal), arrived]);
       if (abort.signal.aborted || this.selected?.id !== s.id) return;
       this.ev.onRoute?.({ status: 'ready', route });
+      // кадр після оновлення UI: картка на мобільному згортається, і її висота вже інша
+      await new Promise((r) => window.setTimeout(r, 40));
+      if (abort.signal.aborted || this.selected?.id !== s.id) return;
       this.camera.fitRoute(route.coordinates);
       this.routeGlow.show(route.coordinates, () => {
         if (this.selected?.id === s.id) this.envGlow.setRoute(route.coordinates);

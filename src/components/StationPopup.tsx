@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ChargingStation } from '../map/ChargingStations';
 import { STATUS_LABEL } from '../map/ChargingStations';
 import type { RouteState } from '../map/MapEngine';
@@ -16,6 +17,9 @@ const money = (n: number) => n.toFixed(2).replace('.', ',');
 
 /** Компактна напівпрозора картка станції з маршрутом. Анімація відкриття — CSS (.popup). */
 export function StationPopup({ station: s, route, onClose, onRetry }: Props) {
+  // на мобільному після побудови маршруту картка згортається, щоб маршрут займав екран
+  const [expanded, setExpanded] = useState(false);
+  const collapsed = route.status === 'ready' && !expanded;
   const dist = route.status === 'ready' ? formatDistance(route.route.distance).split(' ') : null;
   const time = route.status === 'ready' ? formatDuration(route.route.duration) : null;
   const navUrl =
@@ -23,7 +27,7 @@ export function StationPopup({ station: s, route, onClose, onRetry }: Props) {
     `&origin=${START_POINT.lngLat[1]},${START_POINT.lngLat[0]}&destination=${s.lngLat[1]},${s.lngLat[0]}`;
 
   return (
-    <section className="popup" aria-label={`Станція ${s.name}`}>
+    <section className={collapsed ? 'popup is-collapsed' : 'popup'} aria-label={`Станція ${s.name}`}>
       <header className="popup__head">
         <div className="popup__meta">
           <span className={`status status--${s.status}`}>
@@ -32,9 +36,16 @@ export function StationPopup({ station: s, route, onClose, onRetry }: Props) {
           </span>
           <span className="demo-badge" title="Демонстраційні дані">Demo</span>
         </div>
-        <button type="button" className="icon-btn" aria-label="Закрити картку" onClick={onClose}>
-          <IconClose size={16} />
-        </button>
+        <div className="popup__actions">
+          {route.status === 'ready' && (
+            <button type="button" className="details-btn" aria-expanded={!collapsed} onClick={() => setExpanded((v) => !v)}>
+              {collapsed ? 'Деталі' : 'Згорнути'}
+            </button>
+          )}
+          <button type="button" className="icon-btn" aria-label="Закрити картку" onClick={onClose}>
+            <IconClose size={16} />
+          </button>
+        </div>
       </header>
 
       <h2 className="popup__title">{s.name}</h2>
