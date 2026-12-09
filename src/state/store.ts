@@ -185,7 +185,7 @@ const initial = () => ({
     reduceTransparency: false,
     notifications: { bookings: true, charging: true, promos: false, nearby: true },
   } as Settings,
-  profile: { name: 'Олександра Коваль', email: 'demo@plugo.app', phone: '+380 00 000 00 00' } as Profile,
+  profile: { name: 'Johny Koval', email: 'johny@plugo.demo', phone: '+380 00 000 00 00' } as Profile,
 });
 
 export const useApp = create<AppState>()(

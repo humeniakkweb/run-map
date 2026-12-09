@@ -1,17 +1,16 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { BatteryCharging, CalendarPlus, Heart, Info, List, Map as MapIcon, MapPin, Route as RouteIcon, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { BatteryCharging, CalendarPlus, Heart, Info, List, Map as MapIcon, MapPin, Route as RouteIcon, SlidersHorizontal, TriangleAlert, X, Zap } from 'lucide-react';
 import { GlassButton } from '@/components/liquid-glass';
 import { GlassBottomSheet } from '@/components/ui/GlassBottomSheet';
 import { GlassMapControls } from '@/components/ui/GlassMapControls';
 import { GlassSearchBar, type SearchPick } from '@/components/ui/GlassSearchBar';
-import { GlassSegmentedControl } from '@/components/ui/GlassSegmentedControl';
 import { LiquidGlass } from '@/components/ui/LiquidGlass';
 import { notify } from '@/components/ui/Toast';
 import { StationCard } from '@/components/ui/cards';
 import { EmptyState, GlassCapsule, Metric, PrimaryButton, SkeletonLoader } from '@/components/ui/primitives';
 import { stationById } from '@/data/stations';
 import { vehicleName } from '@/data/vehicles';
-import { km } from '@/lib/format';
+import { cx, km } from '@/lib/format';
 import { mapRef } from '@/map/engineRef';
 import { START_POINT } from '@/map/config';
 import { activeFilterCount, useFilteredStations } from '@/state/selectors';
@@ -28,6 +27,7 @@ export function MapScreen() {
   const cam = useMapCamera();
   const nFilters = activeFilterCount(filters);
   const station = stationById(selectedStationId);
+  const firstName = useApp((st) => st.profile.name.trim().split(/\s+/)[0] || 'there');
 
   const onPick = (p: SearchPick) => {
     if (p.kind === 'station') {
@@ -74,22 +74,38 @@ export function MapScreen() {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
-      {/* верх: місто, авто, пошук */}
-      <div className="pointer-events-auto absolute inset-x-0 top-0 mx-auto max-w-[520px] px-3 pt-[calc(10px+var(--safe-t))]">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <GlassCapsule>
-            <MapPin size={16} className="text-mint" />
-            <span>Київ</span>
-            <span className="text-muted">· {stations.length} станцій</span>
-          </GlassCapsule>
+      {/* туман зверху: карта «виринає» з темряви, UI читається */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[46%] bg-[linear-gradient(180deg,#050505_0%,rgba(5,5,5,0.92)_30%,rgba(5,5,5,0.55)_62%,rgba(5,5,5,0)_100%)]" />
+
+      {/* верх: логотип, привітання, авто, пошук і фільтри */}
+      <div className="pointer-events-auto absolute inset-x-0 top-0 mx-auto max-w-[520px] px-4 pt-[calc(14px+var(--safe-t))]">
+        <div className="mb-3.5 flex items-center gap-3">
+          <div className="relative grid size-11 shrink-0 place-items-center rounded-[14px] bg-mint text-on-mint shadow-[inset_0_1.5px_0_rgba(255,255,255,0.55),0_0_22px_rgba(0,245,181,0.35)]" aria-label="PLUGO" role="img">
+            <Zap size={22} strokeWidth={2.4} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1 text-[12px] font-semibold text-muted">
+              <MapPin size={12} className="text-mint" /> Київ · {stations.length} станцій
+            </p>
+            <h1 className="truncate text-[22px] leading-7 font-extrabold tracking-tight text-ink">Hey {firstName}!</h1>
+          </div>
           <GlassCapsule onClick={() => useUi.getState().push({ name: 'garage' })} label={`Автомобіль: ${vehicleName(vehicle)}, заряд ${Math.round(vehicle.soc * 100)}%`}>
             <BatteryCharging size={16} className="text-mint" />
-            <span className="max-w-[120px] truncate">{vehicle.model}</span>
+            <span className="max-w-[92px] truncate">{vehicle.model}</span>
             <span className="num text-mint">{Math.round(vehicle.soc * 100)}%</span>
           </GlassCapsule>
         </div>
         <div className="flex items-center gap-2">
           <GlassSearchBar stations={stations} onPick={onPick} className="min-w-0 flex-1" />
+          <GlassButton
+            size="lg"
+            aria-label={view === 'list' ? 'Показати карту' : 'Показати списком'}
+            aria-pressed={view === 'list'}
+            className={view === 'list' ? 'w-12 !px-0 text-mint' : 'w-12 !px-0'}
+            onClick={() => setView(view === 'list' ? 'map' : 'list')}
+            icon={view === 'list' ? <MapIcon /> : <List />}
+            iconPosition="start"
+          />
           <div className="relative">
             <GlassButton size="lg" aria-label={`Фільтри${nFilters ? `, активних: ${nFilters}` : ''}`} className="w-12 !px-0" onClick={() => setFiltersOpen(true)} icon={<SlidersHorizontal />} iconPosition="start" />
             {nFilters > 0 && (
@@ -97,35 +113,24 @@ export function MapScreen() {
             )}
           </div>
         </div>
-        <div className="mt-2.5 flex items-center gap-2">
-          <GlassSegmentedControl
-            label="Вигляд"
-            value={view}
-            onChange={setView}
-            size="md"
-            options={[
-              { value: 'map', label: 'Карта', icon: <MapIcon /> },
-              { value: 'list', label: 'Список', icon: <List /> },
-            ]}
-          />
-          {nFilters > 0 && (
-            <button type="button" onClick={() => useApp.getState().resetFilters()} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.08] px-3 text-[12px] font-semibold text-ink">
-              Скинути фільтри <X size={13} />
-            </button>
-          )}
-        </div>
+        {nFilters > 0 && (
+          <button type="button" onClick={() => useApp.getState().resetFilters()} className="mt-2 inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.08] px-3 text-[12px] font-semibold text-ink">
+            Фільтрів: {nFilters} · скинути <X size={13} />
+          </button>
+        )}
       </div>
 
-      {/* контролери карти */}
+      {/* керування картою */}
       {view === 'map' && mapReady && (
-        <div className="pointer-events-auto absolute right-3 top-[calc(178px+var(--safe-t))]">
+        <div className={cx('pointer-events-auto absolute right-3 top-[calc(150px+var(--safe-t))]', station && 'max-[719px]:hidden')}>
           <GlassMapControls
             mode={cam.mode}
             bearing={cam.bearing}
             cinematic={cam.cinematic}
-            onToggleMode={() => mapRef.current?.setMode(cam.mode === '3d' ? '2d' : '3d')}
+            onMode={(m) => mapRef.current?.setMode(m)}
             onZoom={(d) => mapRef.current?.camera.zoomBy(d)}
             onNorth={() => mapRef.current?.camera.resetNorth()}
+            onRotate={() => mapRef.current?.camera.rotateBy(45)}
             onLocate={locate}
             onCinematic={() => mapRef.current?.toggleCinematic()}
           />
@@ -137,7 +142,7 @@ export function MapScreen() {
         {view === 'list' && (
           <motion.div
             key="list"
-            className="pointer-events-auto absolute inset-x-0 top-[calc(168px+var(--safe-t))] bottom-0 mx-auto max-w-[560px] px-3"
+            className="pointer-events-auto absolute inset-x-0 top-[calc(140px+var(--safe-t))] bottom-0 mx-auto max-w-[560px] px-3"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}
