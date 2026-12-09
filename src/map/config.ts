@@ -4,8 +4,8 @@ import { color } from '../theme/tokens';
 /** Кольори карти — з design tokens (src/theme/tokens.ts). */
 export const PALETTE = {
   background: color.background,
-  building: color.buildingWall,
-  roof: color.buildingRoof,
+  building: color.buildingWallRender,
+  roof: color.buildingRoofRender,
   road: color.road,
   roadMinor: color.roadMinor,
   roadPath: color.roadPath,
@@ -38,8 +38,8 @@ export const INITIAL_VIEW: {
   pitch: number;
   bearing: number;
 } = {
-  center: [30.5226, 50.4482],
-  zoom: 16.2,
+  center: [30.5224, 50.4479],
+  zoom: 16,
   pitch: 60,
   bearing: -25,
 };

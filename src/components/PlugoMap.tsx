@@ -57,6 +57,10 @@ export function PlugoMap() {
       return;
     }
     engineRef.current = engine;
+    // ?debug — доступ до engine з консолі для QA
+    if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) {
+      (window as unknown as { __plugo?: MapEngine }).__plugo = engine;
+    }
 
     const ro = new ResizeObserver(() => engine.resize());
     ro.observe(el);

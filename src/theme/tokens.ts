@@ -15,6 +15,13 @@ export const color = {
   background: '#050505',
   buildingWall: '#101112',
   buildingRoof: '#191B1C',
+  /**
+   * Те, що реально йде в fill-extrusion. MapLibre додає до будівель ambient і направлене
+   * світло (≈ +0.03–0.05 яскравості), тож без компенсації #101112 на екрані виходить сірим.
+   * Ці значення дають на екрані майже чорний матовий графіт, близький до токенів вище.
+   */
+  buildingWallRender: '#08090A',
+  buildingRoofRender: '#0F1112',
   road: '#202324',
   roadMinor: '#17191A',
   roadPath: '#121314',
@@ -46,7 +53,7 @@ export const color = {
  * до приглушеної м'яти (ніколи не чистий акцент, щоб будівля не ставала «зеленою»).
  */
 export const facadeGlowRamp: [number, string][] = [
-  [0, color.buildingWall],
+  [0, color.buildingWallRender],
   [0.2, '#0F1B18'],
   [0.45, '#0E2C25'],
   [0.7, '#0C4537'],

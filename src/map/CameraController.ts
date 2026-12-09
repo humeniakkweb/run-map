@@ -61,6 +61,15 @@ export class CameraController {
     return this.mode === '3d' ? 64 : 0;
   }
 
+  /**
+   * Відступи UI як зсув центру. Не передаємо `padding` у flyTo: у MapLibre він зберігається
+   * в камері й потім додається до padding у fitBounds — маршрут виходив дрібним.
+   */
+  private uiOffset(): [number, number] {
+    const p = this.getPadding();
+    return [((p.left ?? 0) - (p.right ?? 0)) / 2, ((p.top ?? 0) - (p.bottom ?? 0)) / 2];
+  }
+
   /** Плавне наближення до станції. */
   flyToStation(lngLat: LngLat) {
     this.stopCinematic();
@@ -69,7 +78,7 @@ export class CameraController {
       zoom: 16.6,
       pitch: this.viewPitch(),
       bearing: this.mode === '3d' ? this.map.getBearing() : 0,
-      padding: this.getPadding(),
+      offset: this.uiOffset(),
       speed: 0.9,
       curve: 1.5,
       essential: true,
@@ -80,12 +89,13 @@ export class CameraController {
   fitRoute(coords: LngLat[]) {
     const b = coords.reduce((acc, c) => acc.extend(c), new LngLatBounds(coords[0], coords[0]));
     const pad = this.getPadding();
+    this.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     this.map.fitBounds(b, {
       padding: {
-        top: (pad.top ?? 0) + 40,
-        bottom: (pad.bottom ?? 0) + 40,
-        left: (pad.left ?? 0) + 40,
-        right: (pad.right ?? 0) + 40,
+        top: (pad.top ?? 0) + 28,
+        bottom: (pad.bottom ?? 0) + 28,
+        left: (pad.left ?? 0) + 24,
+        right: (pad.right ?? 0) + 24,
       },
       pitch: this.mode === '3d' ? 52 : 0,
       bearing: this.mode === '3d' ? this.map.getBearing() : 0,
