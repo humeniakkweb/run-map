@@ -38,7 +38,7 @@ export function PlugoMap() {
         getPadding: () => {
           const w = el.clientWidth;
           const open = popupOpenRef.current;
-          if (w < MOBILE_MAX) return { top: 84, left: 12, right: 72, bottom: open ? 360 : 90 };
+          if (w < MOBILE_MAX) return { top: 84, left: 12, right: 72, bottom: open ? 330 : 90 };
           return { top: 40, left: 40, right: open ? 420 : 40, bottom: 110 };
         },
         events: {

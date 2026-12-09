@@ -39,6 +39,11 @@ export function StationPopup({ station: s, route, onClose, onRetry }: Props) {
 
       <h2 className="popup__title">{s.name}</h2>
       <p className="popup__addr">{s.address}</p>
+      <ul className="chips" aria-label="Роз'єми">
+        {s.connectors.map((c) => (
+          <li key={c}>{c}</li>
+        ))}
+      </ul>
 
       <dl className="stats">
         <div className="stat">
@@ -48,10 +53,6 @@ export function StationPopup({ station: s, route, onClose, onRetry }: Props) {
         <div className="stat">
           <dt>Вільні порти</dt>
           <dd><span className="num">{s.portsAvailable}</span><small>/ {s.portsTotal}</small></dd>
-        </div>
-        <div className="stat">
-          <dt>Роз'єм</dt>
-          <dd className="stat__text">{s.connectors.join(' · ')}</dd>
         </div>
         <div className="stat">
           <dt>Ціна</dt>

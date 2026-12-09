@@ -133,7 +133,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .popup__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .popup__meta { display: flex; align-items: center; gap: 8px; }
 .popup__title { margin: 8px 0 2px; font-size: 21px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
-.popup__addr { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.popup__addr { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.chips li { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; color: var(--ink); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
 .icon-btn {
   width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line);
   background: rgba(255, 255, 255, .04); display: grid; place-items: center;
@@ -149,13 +151,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   padding: 3px 7px; border-radius: 6px; color: var(--core); background: var(--accent-a14); border: 1px solid var(--accent-a40);
 }
 
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
 .stat { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); min-width: 0; }
 .stat dt { font-size: 11px; color: var(--muted); }
-.stat dd { margin: 4px 0 0; display: flex; align-items: baseline; gap: 4px; }
-.stat dd .num { font-size: 24px; line-height: 1; }
+.stat dd { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
+.stat dd .num { font-size: 22px; line-height: 1.05; }
 .stat dd small { font-size: 11px; color: var(--muted); }
-.stat__text { font-size: 14px; font-weight: 700; }
 
 .route { min-height: 66px; padding: 12px; border-radius: 14px; background: var(--accent-a06); border: 1px solid var(--accent-a25); margin-bottom: 12px; }
 .route__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -209,6 +210,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 /* мобільний: з відкритою карткою лишаємо тільки 2D/3D і компас — решта ховається, щоб не перекривалось */
 @media (max-width: 719px) {
   .has-popup .controls__group--extra { display: none; }
+  /* компактна картка: карта лишається головною на вертикальному екрані */
+  .popup { padding: 12px 14px 12px; border-radius: 22px; }
+  .popup__title { font-size: 19px; margin-top: 6px; }
+  .popup__addr { font-size: 12px; margin-bottom: 6px; }
+  .chips { margin-bottom: 10px; }
+  .stats { gap: 6px; margin-bottom: 10px; }
+  .stat { padding: 8px 10px; border-radius: 12px; }
+  .stat dd .num { font-size: 20px; }
+  .route { min-height: 0; padding: 10px 12px; margin-bottom: 10px; }
+  .route__value .num { font-size: 22px; }
+  .route__from { margin-top: 4px; font-size: 10.5px; }
+  .btn-primary { height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

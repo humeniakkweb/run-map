@@ -28,7 +28,7 @@ export const OPENFREEMAP = {
 
 /** Демо-місто: Київ. Старт — Хрещатик біля Майдану Незалежності. */
 export const START_POINT: { name: string; lngLat: [number, number] } = {
-  name: 'Старт · Майдан Незалежності',
+  name: 'Старт · Майдан',
   lngLat: [30.52296, 50.44896],
 };
 
