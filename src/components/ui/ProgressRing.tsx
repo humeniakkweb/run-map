@@ -8,7 +8,7 @@ export function ProgressRing({ value, size = 200, stroke = 10, children, label }
   const v = Math.max(0, Math.min(1, value));
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} aria-label={label}>
-      <svg width={size} height={size} className="-rotate-90">
+      <svg width={size} height={size} className="-rotate-90 overflow-visible">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth={stroke} />
         <motion.circle
           cx={size / 2}

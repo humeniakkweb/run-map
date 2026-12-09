@@ -40,7 +40,7 @@ export function useStartCharging() {
       simMinutes: 0,
       socStart: vehicle.soc,
       soc: vehicle.soc,
-      targetSoc: Math.max(0.8, Math.min(1, vehicle.soc + 0.1)),
+      targetSoc: Math.max(0.8, Math.min(1, Math.ceil((vehicle.soc + 0.1) * 10) / 10)),
       energyKwh: 0,
       powerKw: 0,
       costUah: 0,

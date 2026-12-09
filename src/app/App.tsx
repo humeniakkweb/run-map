@@ -71,7 +71,7 @@ export function App() {
   const onboarded = useApp((s) => s.onboarded);
   const settings = useApp((s) => s.settings);
   const charging = useApp((s) => s.session?.phase === 'charging');
-  const { tab, setTab, stack } = useUi();
+  const { tab, setTab, stack, filtersOpen } = useUi();
   const [splash, setSplash] = useState(true);
   useChargingTicker();
 
@@ -127,7 +127,7 @@ export function App() {
           )}
         </AnimatePresence>
 
-        {!top && <GlassTabBar tab={tab} onTab={setTab} charging={charging} />}
+        {!top && !filtersOpen && <GlassTabBar tab={tab} onTab={setTab} charging={charging} />}
 
         <AnimatePresence>
           {splash && <Splash key="splash" />}
