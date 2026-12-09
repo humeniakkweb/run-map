@@ -1,17 +1,25 @@
 /*
-  PLUGO · Stage 01 — UI поверх карти.
-  Темне скло: напівпрозорі картки з розмиттям, помаранчевий акцент #FF7800 тільки для активного.
+  PLUGO · UI поверх карти — Neon Mint.
+  Усі кольори приходять з design tokens (src/theme/tokens.ts → applyCssTokens() → --c-*).
+  Тут лише похідні: прозорість акценту через color-mix.
 */
 :root {
-  --bg: #080808;
-  --glass: rgba(16, 16, 17, 0.72);
-  --glass-strong: rgba(16, 16, 17, 0.86);
-  --line: rgba(255, 255, 255, 0.09);
-  --ink: #f2f2f3;
-  --muted: #a3a3aa;
-  --accent: #ff7800;
-  --core: #ffe0b8;
-  --on-accent: #160a00;
+  --bg: var(--c-background);
+  --glass: var(--c-glass);
+  --glass-strong: var(--c-glass-strong);
+  --line: var(--c-line);
+  --ink: var(--c-text-primary);
+  --muted: var(--c-text-secondary);
+  --accent: var(--c-accent);
+  --accent-2: var(--c-accent-secondary);
+  --core: var(--c-route-core);
+  --glow: var(--c-glow);
+  --on-accent: var(--c-on-accent);
+  --accent-a06: color-mix(in srgb, var(--c-accent) 6%, transparent);
+  --accent-a14: color-mix(in srgb, var(--c-accent) 14%, transparent);
+  --accent-a25: color-mix(in srgb, var(--c-accent) 25%, transparent);
+  --accent-a40: color-mix(in srgb, var(--c-accent) 40%, transparent);
+  --accent-a55: color-mix(in srgb, var(--c-glow) 55%, transparent);
   --radius: 18px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -52,24 +60,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 .controls button {
   width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent;
-  display: grid; place-items: center; color: #e6e6e9; transition: background .2s, color .2s;
+  display: grid; place-items: center; color: var(--ink); transition: background .2s, color .2s;
 }
 .controls button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); }
 .controls button:disabled { opacity: .35; cursor: default; }
 .controls button.is-on { background: var(--accent); color: var(--on-accent); }
 .controls__seg button { font-size: 13px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
 .compass svg { transition: transform .15s linear; }
+.compass__n { fill: var(--accent); }
+.compass__s { fill: var(--muted); }
 
 /* ── підказки ── */
 .hint {
   position: absolute; z-index: 4; left: 50%; bottom: calc(40px + var(--safe-b)); transform: translateX(-50%);
   margin: 0; padding: 10px 16px; border-radius: 999px; white-space: nowrap;
-  font-size: 13px; font-weight: 600; color: #d8d8dc;
+  font-size: 13px; font-weight: 600; color: var(--ink);
   background: var(--glass); border: 1px solid var(--line);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   animation: fade-up .5s ease both;
 }
-.hint--cine { color: var(--core); border-color: rgba(255, 120, 0, .4); }
+.hint--cine { color: var(--core); border-color: var(--accent-a40); }
 
 /* ── маркери станцій ── */
 .plugo-marker {
@@ -78,14 +88,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 .plugo-marker__ring {
   position: absolute; width: 22px; height: 22px; border-radius: 50%;
-  background: rgba(14, 14, 15, .9); border: 1.5px solid #4a4a4f;
+  background: rgba(14, 14, 15, .9); border: 1.5px solid #3a3f42;
   transition: transform .25s, border-color .25s, background .25s;
 }
-.plugo-marker__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #e9e9ec; transition: background .25s; }
-.plugo-marker--limited .plugo-marker__dot { background: #ffb36b; }
-.plugo-marker--busy .plugo-marker__dot { background: #7b7b82; }
-.plugo-marker--offline .plugo-marker__dot { background: #3e3e43; box-shadow: inset 0 0 0 1.5px #7b7b82; }
-.plugo-marker:hover .plugo-marker__ring { transform: scale(1.15); border-color: #8a8a90; }
+.plugo-marker__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); transition: background .25s; }
+.plugo-marker--limited .plugo-marker__dot { background: var(--c-status-limited); }
+.plugo-marker--busy .plugo-marker__dot { background: var(--c-status-busy); }
+.plugo-marker--offline .plugo-marker__dot { background: var(--c-status-offline); }
+.plugo-marker:hover .plugo-marker__ring { transform: scale(1.15); border-color: var(--muted); }
 .plugo-marker__kw {
   position: absolute; left: 50%; bottom: 40px; transform: translate(-50%, 6px); opacity: 0;
   padding: 4px 8px; border-radius: 8px; white-space: nowrap;
@@ -96,18 +106,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .plugo-marker__pulse { position: absolute; width: 22px; height: 22px; border-radius: 50%; opacity: 0; }
 
 .plugo-marker.is-selected .plugo-marker__ring {
-  transform: scale(1.2); border-color: var(--accent); background: #1d0f04;
-  box-shadow: 0 0 14px 4px rgba(255, 120, 0, .55), 0 0 40px 10px rgba(255, 120, 0, .25);
+  transform: scale(1.2); border-color: var(--accent); background: color-mix(in srgb, var(--c-accent) 10%, #000);
+  box-shadow: 0 0 14px 4px var(--accent-a55), 0 0 40px 10px var(--accent-a25);
 }
-.plugo-marker.is-selected .plugo-marker__dot { background: var(--core); box-shadow: 0 0 8px 2px var(--accent); }
+.plugo-marker.is-selected .plugo-marker__dot { background: var(--core); box-shadow: 0 0 8px 2px var(--glow); }
 .plugo-marker.is-selected .plugo-marker__kw { opacity: 1; transform: translate(-50%, 0); }
-.plugo-marker.is-selected .plugo-marker__pulse { background: var(--accent); animation: pulse 1.8s ease-out infinite; }
+.plugo-marker.is-selected .plugo-marker__pulse { background: var(--glow); animation: pulse 1.8s ease-out infinite; }
 
 .plugo-start { display: flex; align-items: center; gap: 8px; pointer-events: none; }
-.plugo-start__dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #080808; box-shadow: 0 0 0 2px #fff, 0 0 16px 4px rgba(255, 255, 255, .25); }
+.plugo-start__dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--bg); box-shadow: 0 0 0 2px #fff, 0 0 16px 4px rgba(255, 255, 255, .25); }
 .plugo-start__label {
   font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
-  background: rgba(16, 16, 17, .85); border: 1px solid var(--line); color: #d8d8dc; white-space: nowrap;
+  background: rgba(16, 16, 17, .85); border: 1px solid var(--line); color: var(--ink); white-space: nowrap;
 }
 
 /* ── картка станції ── */
@@ -128,15 +138,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line);
   background: rgba(255, 255, 255, .04); display: grid; place-items: center;
 }
-.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #e3e3e6; }
-.status__dot { width: 8px; height: 8px; border-radius: 50%; background: #e9e9ec; }
-.status--available .status__dot { background: #7ee2a8; }
-.status--limited .status__dot { background: #ffb36b; }
-.status--busy .status__dot { background: #ff6b5c; }
-.status--offline .status__dot { background: #6b6b70; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink); }
+.status__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.status--available .status__dot { background: var(--c-status-available); }
+.status--limited .status__dot { background: var(--c-status-limited); }
+.status--busy .status__dot { background: var(--c-status-busy); }
+.status--offline .status__dot { background: var(--c-status-offline); }
 .demo-badge {
   font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  padding: 3px 7px; border-radius: 6px; color: var(--core); background: rgba(255, 120, 0, .14); border: 1px solid rgba(255, 120, 0, .35);
+  padding: 3px 7px; border-radius: 6px; color: var(--core); background: var(--accent-a14); border: 1px solid var(--accent-a40);
 }
 
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
@@ -147,15 +157,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .stat dd small { font-size: 11px; color: var(--muted); }
 .stat__text { font-size: 14px; font-weight: 700; }
 
-.route { min-height: 66px; padding: 12px; border-radius: 14px; background: rgba(255, 120, 0, .06); border: 1px solid rgba(255, 120, 0, .22); margin-bottom: 12px; }
+.route { min-height: 66px; padding: 12px; border-radius: 14px; background: var(--accent-a06); border: 1px solid var(--accent-a25); margin-bottom: 12px; }
 .route__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .route__label { font-size: 11px; color: var(--muted); }
 .route__value { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; }
 .route__value .num { font-size: 28px; line-height: 1; }
 .route__value small { font-size: 12px; color: var(--muted); }
 .route__from { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
-.route__loading { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; color: #d8d8dc; }
-.route__error { display: flex; gap: 10px; color: #ffcf9e; font-size: 13px; }
+.route__loading { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; color: var(--ink); }
+.route__error { display: flex; gap: 10px; color: var(--c-warning); font-size: 13px; }
 .route__error svg { flex: none; margin-top: 2px; }
 .route__error p { margin: 0 0 4px; }
 .link-btn { border: 0; background: none; padding: 6px 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
@@ -164,20 +174,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px;
   border: 0; border-radius: 15px; background: var(--accent); color: var(--on-accent);
   font-weight: 800; font-size: 15px; text-decoration: none;
-  box-shadow: 0 8px 30px rgba(255, 120, 0, .25);
+  box-shadow: 0 8px 30px var(--accent-a25);
 }
 
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .15); border-top-color: var(--accent); animation: spin .8s linear infinite; }
 .spinner--lg { width: 34px; height: 34px; border-width: 3px; }
 
 .overlay { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; align-content: center; gap: 14px; background: var(--bg); text-align: center; padding: 24px; }
-.overlay--error p { margin: 0; max-width: 300px; color: #d8d8dc; }
+.overlay--error p { margin: 0; max-width: 300px; color: var(--ink); }
 .overlay--error .btn-primary { width: auto; padding: 0 22px; }
 
 /* атрибуція MapLibre — у темній палітрі */
 .maplibregl-ctrl-attrib { background: rgba(8, 8, 8, .72) !important; font-size: 10px; }
-.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib-inner { color: #9a9aa0 !important; }
-.maplibregl-ctrl-attrib a { color: #a8a8ae !important; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib-inner { color: var(--muted) !important; }
+.maplibregl-ctrl-attrib a { color: var(--muted) !important; }
 .maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.6); }
 .maplibregl-ctrl-bottom-left { margin-bottom: var(--safe-b); }
 

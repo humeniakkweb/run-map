@@ -3,7 +3,7 @@ import { START_POINT } from './config';
 import type { LngLat } from './geo';
 
 export type StationStatus = 'available' | 'limited' | 'busy' | 'offline';
-export type Connector = 'CCS1' | 'NACS' | 'CHAdeMO' | 'J1772';
+export type Connector = 'CCS2' | 'Type 2' | 'CHAdeMO' | 'GB/T';
 
 export interface ChargingStation {
   id: string;
@@ -14,27 +14,27 @@ export interface ChargingStation {
   connectors: Connector[];
   portsAvailable: number;
   portsTotal: number;
-  /** USD за кВт·год */
+  /** грн за кВт·год */
   pricePerKwh: number;
   status: StationStatus;
   /** Усі станції цього етапу — демонстраційні */
   demo: true;
 }
 
-/** DEMO-дані: вигадані станції, прив'язані до реальних вулиць Чикаго. Не є реальними зарядними. */
+/** DEMO-дані: вигадані станції, прив'язані до реальних вулиць Києва. Не є реальними зарядними. */
 export const DEMO_STATIONS: ChargingStation[] = [
-  { id: 'riverwalk', name: 'PLUGO Riverwalk Hub', address: 'E Wacker Dr & N Michigan Ave', lngLat: [-87.62501, 41.88693], powerKw: 350, connectors: ['CCS1', 'NACS'], portsAvailable: 4, portsTotal: 6, pricePerKwh: 0.48, status: 'available', demo: true },
-  { id: 'millennium', name: 'Millennium Park Garage', address: '5 S Columbus Dr', lngLat: [-87.62102, 41.88218], powerKw: 150, connectors: ['CCS1', 'CHAdeMO'], portsAvailable: 1, portsTotal: 8, pricePerKwh: 0.42, status: 'limited', demo: true },
-  { id: 'navy-pier', name: 'Navy Pier East Lot', address: '600 E Grand Ave', lngLat: [-87.60873, 41.89196], powerKw: 250, connectors: ['NACS', 'CCS1'], portsAvailable: 5, portsTotal: 10, pricePerKwh: 0.45, status: 'available', demo: true },
-  { id: 'streeterville', name: 'Streeterville Point', address: 'E Ontario St & N St Clair St', lngLat: [-87.62275, 41.89341], powerKw: 50, connectors: ['J1772', 'CCS1'], portsAvailable: 0, portsTotal: 4, pricePerKwh: 0.36, status: 'busy', demo: true },
-  { id: 'river-north', name: 'River North Supercharge', address: 'N Clark St & W Kinzie St', lngLat: [-87.63111, 41.88941], powerKw: 350, connectors: ['NACS'], portsAvailable: 7, portsTotal: 12, pricePerKwh: 0.5, status: 'available', demo: true },
-  { id: 'fulton', name: 'West Loop · Fulton Market', address: 'W Fulton Market & N Green St', lngLat: [-87.64877, 41.88674], powerKw: 150, connectors: ['CCS1', 'NACS'], portsAvailable: 2, portsTotal: 6, pricePerKwh: 0.44, status: 'available', demo: true },
-  { id: 'union', name: 'Union Station Parking', address: 'S Canal St & W Jackson Blvd', lngLat: [-87.63931, 41.87801], powerKw: 100, connectors: ['CCS1', 'J1772'], portsAvailable: 1, portsTotal: 5, pricePerKwh: 0.39, status: 'limited', demo: true },
-  { id: 'roosevelt', name: 'South Loop · Roosevelt', address: 'W Roosevelt Rd & S State St', lngLat: [-87.62693, 41.86741], powerKw: 250, connectors: ['NACS', 'CCS1'], portsAvailable: 3, portsTotal: 8, pricePerKwh: 0.46, status: 'available', demo: true },
-  { id: 'museum', name: 'Museum Campus', address: '1400 S Lake Shore Dr', lngLat: [-87.61522, 41.86633], powerKw: 50, connectors: ['CHAdeMO', 'J1772'], portsAvailable: 0, portsTotal: 4, pricePerKwh: 0.34, status: 'offline', demo: true },
-  { id: 'oak-st', name: 'Gold Coast · Oak St', address: 'E Oak St & N Rush St', lngLat: [-87.62657, 41.90083], powerKw: 150, connectors: ['CCS1', 'NACS'], portsAvailable: 2, portsTotal: 4, pricePerKwh: 0.47, status: 'available', demo: true },
-  { id: 'old-town', name: 'Old Town · Wells St', address: 'N Wells St & W North Ave', lngLat: [-87.63472, 41.91071], powerKw: 100, connectors: ['CCS1', 'J1772'], portsAvailable: 3, portsTotal: 4, pricePerKwh: 0.38, status: 'available', demo: true },
-  { id: 'lincoln-park', name: 'Lincoln Park Zoo Lot', address: '2400 N Cannon Dr', lngLat: [-87.63306, 41.92197], powerKw: 250, connectors: ['NACS', 'CCS1'], portsAvailable: 6, portsTotal: 8, pricePerKwh: 0.45, status: 'available', demo: true },
+  { id: 'khreshchatyk', name: 'PLUGO Хрещатик Хаб', address: 'вул. Хрещатик, біля вул. Богдана Хмельницького', lngLat: [30.52162, 50.44676], powerKw: 180, connectors: ['CCS2', 'Type 2'], portsAvailable: 4, portsTotal: 6, pricePerKwh: 17.9, status: 'available', demo: true },
+  { id: 'besarabka', name: 'Бессарабська площа', address: 'Бессарабська пл. · вул. Басейна', lngLat: [30.52079, 50.44166], powerKw: 120, connectors: ['CCS2', 'CHAdeMO'], portsAvailable: 1, portsTotal: 6, pricePerKwh: 16.5, status: 'limited', demo: true },
+  { id: 'zoloti-vorota', name: 'Золоті ворота', address: 'вул. Володимирська · вул. Ярославів Вал', lngLat: [30.51368, 50.44863], powerKw: 60, connectors: ['CCS2', 'Type 2'], portsAvailable: 2, portsTotal: 4, pricePerKwh: 14.9, status: 'available', demo: true },
+  { id: 'arsenalna', name: 'Печерськ · Арсенальна', address: 'вул. Івана Мазепи, біля м. Арсенальна', lngLat: [30.54515, 50.44405], powerKw: 150, connectors: ['CCS2'], portsAvailable: 0, portsTotal: 4, pricePerKwh: 17.5, status: 'busy', demo: true },
+  { id: 'lavrska', name: 'Печерськ · Лаврська', address: 'вул. Лаврська', lngLat: [30.55163, 50.43958], powerKw: 240, connectors: ['CCS2', 'GB/T'], portsAvailable: 5, portsTotal: 8, pricePerKwh: 18.9, status: 'available', demo: true },
+  { id: 'klovska', name: 'Кловський узвіз', address: 'Кловський узвіз · вул. Шовковична', lngLat: [30.53262, 50.43712], powerKw: 90, connectors: ['CCS2', 'Type 2'], portsAvailable: 3, portsTotal: 4, pricePerKwh: 15.9, status: 'available', demo: true },
+  { id: 'olimpiyskyi', name: 'НСК «Олімпійський»', address: 'вул. Велика Васильківська', lngLat: [30.52088, 50.43369], powerKw: 200, connectors: ['CCS2', 'CHAdeMO'], portsAvailable: 6, portsTotal: 10, pricePerKwh: 17.2, status: 'available', demo: true },
+  { id: 'poshtova', name: 'Поштова площа', address: 'Поштова пл. · Набережне шосе', lngLat: [30.52858, 50.45917], powerKw: 150, connectors: ['CCS2', 'Type 2'], portsAvailable: 2, portsTotal: 6, pricePerKwh: 16.9, status: 'limited', demo: true },
+  { id: 'kontraktova', name: 'Поділ · Контрактова', address: 'Контрактова пл. · вул. Сагайдачного', lngLat: [30.51525, 50.46493], powerKw: 120, connectors: ['CCS2', 'Type 2'], portsAvailable: 3, portsTotal: 6, pricePerKwh: 16.5, status: 'available', demo: true },
+  { id: 'nyzhnii-val', name: 'Поділ · Нижній Вал', address: 'вул. Нижній Вал', lngLat: [30.50893, 50.46602], powerKw: 50, connectors: ['CHAdeMO', 'Type 2'], portsAvailable: 0, portsTotal: 2, pricePerKwh: 13.9, status: 'offline', demo: true },
+  { id: 'lvivska', name: 'Львівська площа', address: 'Львівська пл. · вул. Січових Стрільців', lngLat: [30.50991, 50.45424], powerKw: 90, connectors: ['CCS2', 'Type 2'], portsAvailable: 2, portsTotal: 4, pricePerKwh: 15.5, status: 'available', demo: true },
+  { id: 'livyi-bereh', name: 'Лівий берег', address: 'Броварський просп., біля м. Лівобережна', lngLat: [30.59797, 50.45166], powerKw: 300, connectors: ['CCS2', 'GB/T'], portsAvailable: 7, portsTotal: 12, pricePerKwh: 19.9, status: 'available', demo: true },
 ];
 
 export const STATUS_LABEL: Record<StationStatus, string> = {
@@ -45,8 +45,8 @@ export const STATUS_LABEL: Record<StationStatus, string> = {
 };
 
 /**
- * Власні мінімалістичні DOM-маркери станцій. Вибраний маркер — з помаранчевим
- * світінням і пульсацією (CSS у styles.css, класи .plugo-marker*).
+ * Власні мінімалістичні DOM-маркери станцій. Вибраний маркер — з м'ятним
+ * неоновим світінням і пульсацією (CSS у styles.css, класи .plugo-marker*).
  */
 export class ChargingStations {
   private markers = new Map<string, { marker: Marker; el: HTMLButtonElement }>();

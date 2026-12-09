@@ -2,7 +2,7 @@ import type { ChargingStation } from '../map/ChargingStations';
 import { STATUS_LABEL } from '../map/ChargingStations';
 import type { RouteState } from '../map/MapEngine';
 import { formatDistance, formatDuration } from '../map/RouteService';
-import { START_POINT } from '../map/config';
+import { CURRENCY, START_POINT } from '../map/config';
 import { IconAlert, IconArrow, IconClose } from './icons';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   onRetry: () => void;
 }
 
-const usd = (n: number) => `$${n.toFixed(2)}`;
+const money = (n: number) => n.toFixed(2).replace('.', ',');
 
 /** Компактна напівпрозора картка станції з маршрутом. Анімація відкриття — CSS (.popup). */
 export function StationPopup({ station: s, route, onClose, onRetry }: Props) {
@@ -55,7 +55,7 @@ export function StationPopup({ station: s, route, onClose, onRetry }: Props) {
         </div>
         <div className="stat">
           <dt>Ціна</dt>
-          <dd><span className="num num--accent">{usd(s.pricePerKwh)}</span><small>/ кВт·год</small></dd>
+          <dd><span className="num num--accent">{money(s.pricePerKwh)}</span><small>{CURRENCY.symbol} / кВт·год</small></dd>
         </div>
       </dl>
 

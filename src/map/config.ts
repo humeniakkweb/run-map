@@ -1,17 +1,23 @@
 import type { LngLatLike } from 'maplibre-gl';
+import { color } from '../theme/tokens';
 
-/** Палітра PLUGO — єдине джерело кольорів для карти й UI. */
+/** Кольори карти — з design tokens (src/theme/tokens.ts). */
 export const PALETTE = {
-  background: '#080808',
-  building: '#1A1A1A',
-  roof: '#252525',
-  road: '#303030',
-  roadMinor: '#222222',
-  water: '#0B0F13',
-  park: '#0C100C',
-  accent: '#FF7800',
-  core: '#FFE0B8',
-  label: '#5C5C5C',
+  background: color.background,
+  building: color.buildingWall,
+  roof: color.buildingRoof,
+  road: color.road,
+  roadMinor: color.roadMinor,
+  roadPath: color.roadPath,
+  water: color.water,
+  park: color.park,
+  accent: color.accent,
+  accentSecondary: color.accentSecondary,
+  core: color.routeCore,
+  glow: color.glow,
+  label: color.mapLabel,
+  labelMajor: color.mapLabelMajor,
+  labelWater: color.mapLabelWater,
 } as const;
 
 /** Векторні тайли OpenFreeMap (схема OpenMapTiles, дані OpenStreetMap). */
@@ -20,10 +26,10 @@ export const OPENFREEMAP = {
   glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
 } as const;
 
-/** Демо-місто: Чикаго. */
+/** Демо-місто: Київ. Старт — Хрещатик біля Майдану Незалежності. */
 export const START_POINT: { name: string; lngLat: [number, number] } = {
-  name: 'Старт · Michigan Ave',
-  lngLat: [-87.62444, 41.88371],
+  name: 'Старт · Майдан Незалежності',
+  lngLat: [30.52296, 50.44896],
 };
 
 export const INITIAL_VIEW: {
@@ -32,14 +38,17 @@ export const INITIAL_VIEW: {
   pitch: number;
   bearing: number;
 } = {
-  center: [-87.6296, 41.8862],
-  zoom: 15.1,
-  pitch: 62,
-  bearing: -28,
+  center: [30.5226, 50.4482],
+  zoom: 16.2,
+  pitch: 60,
+  bearing: -25,
 };
 
-export const VIEW_3D = { pitch: 62, bearing: -28 } as const;
+export const VIEW_3D = { pitch: 60, bearing: -25 } as const;
 export const MAX_PITCH = 85;
 
 /** Радіус (м), у якому фасади «ловлять» світло маршруту. */
-export const ENV_GLOW_RADIUS_M = 190;
+export const ENV_GLOW_RADIUS_M = 140;
+
+/** Валюта демо-цін. */
+export const CURRENCY = { code: 'UAH', symbol: '₴' } as const;

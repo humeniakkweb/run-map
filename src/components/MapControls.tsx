@@ -43,8 +43,8 @@ export function MapControls(p: Props) {
           onClick={p.onResetNorth}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ transform: `rotate(${-p.bearing}deg)` }}>
-            <path d="M12 2.5l3.2 9.5H8.8z" fill="#FF7800" />
-            <path d="M12 21.5l-3.2-9.5h6.4z" fill="#6b6b70" />
+            <path className="compass__n" d="M12 2.5l3.2 9.5H8.8z" />
+            <path className="compass__s" d="M12 21.5l-3.2-9.5h6.4z" />
           </svg>
         </button>
         <button type="button" aria-label="Обернути камеру на 45°" disabled={p.mode === '2d'} onClick={() => p.onRotate(45)}>

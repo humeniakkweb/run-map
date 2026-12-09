@@ -77,7 +77,7 @@ export function PlugoMap() {
       <header className="brand">
         <span className="brand__mark"><IconBolt size={15} /></span>
         <span className="brand__name">PLUGO</span>
-        <span className="brand__chip">Chicago · Demo</span>
+        <span className="brand__chip">Київ · Demo</span>
       </header>
 
       {ready && (

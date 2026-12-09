@@ -2,6 +2,7 @@ import type { Map as MLMap, GeoJSONSource, GeoJSONFeature } from 'maplibre-gl';
 import type { ExpressionSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon, Position } from 'geojson';
 import { ENV_GLOW_RADIUS_M } from './config';
+import { facadeGlowRamp } from '../theme/tokens';
 import { ANCHOR_LABELS, SOURCE_ID } from './MapStyle';
 import type { BuildingLayer } from './BuildingLayer';
 import { ProjectedLine, bboxOf, easeOutCubic, expandBbox, type LngLat } from './geo';
@@ -16,17 +17,17 @@ const SHELL_M = 0.6;
  * і кожен вищий ярус отримує менше світла. Дах не підсвічується.
  */
 const TIERS: { from: number; to: number; k: number }[] = [
-  { from: 0, to: 9, k: 0.9 },
-  { from: 9, to: 20, k: 0.62 },
-  { from: 20, to: 36, k: 0.34 },
-  { from: 36, to: 60, k: 0.14 },
+  { from: 0, to: 6, k: 0.9 },
+  { from: 6, to: 14, k: 0.6 },
+  { from: 14, to: 26, k: 0.32 },
+  { from: 26, to: 42, k: 0.12 },
 ];
 
 type Ring = Position[];
 
 /**
- * Environmental Glow: фасади поблизу активного маршруту отримують м'яке помаранчеве
- * підсвічування, яке слабшає з відстанню.
+ * Environmental Glow: фасади поблизу активного маршруту отримують локальне м'ятне
+ * підсвічування — імітацію відбиття неону від поверхонь, яке слабшає з відстанню.
  *
  * Реалізація засобами MapLibre, без Three.js:
  *   1. querySourceFeatures бере реальні контури будівель із завантажених тайлів у bbox маршруту;
@@ -86,12 +87,8 @@ export class EnvironmentalGlow {
       'interpolate',
       ['linear'],
       ['*', ['get', 'g'], k],
-      0, '#1B1A19',
-      0.2, '#261A12',
-      0.45, '#3D2213',
-      0.7, '#552C11',
-      1, '#74390F',
-    ];
+      ...facadeGlowRamp.flat(),
+    ] as ExpressionSpecification;
   }
 
   /** Новий маршрут: рахуємо будівлі й плавно «вмикаємо» світло. */

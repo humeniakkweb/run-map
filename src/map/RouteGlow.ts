@@ -39,11 +39,11 @@ const pointFC = (p: LngLat | null): FeatureCollection<Point> => ({
 });
 
 /**
- * Чотиришарове світіння маршруту:
- *   Outer Glow — широке розсіяне світло (під будівлями: «пляма» світла на вулиці)
- *   Inner Glow — концентроване помаранчеве світіння
- *   Route Line — основна лінія #FF7800
- *   Light Core — тонке світле ядро #FFE0B8
+ * Чотиришарове світіння маршруту — «тонка лінія неонової м'ятної енергії»:
+ *   Outer Glow — широке м'яке світло (під будівлями: «пляма» світла на вулиці)
+ *   Inner Glow — концентроване м'ятне світіння
+ *   Route Line — основна лінія (token accent #00F5B5)
+ *   Light Core — тонке світле ядро (token routeCore #C4FFEB)
  * + «комета», що біжить уздовж маршруту після появи.
  */
 export class RouteGlow {
@@ -68,10 +68,10 @@ export class RouteGlow {
         source: SRC_LINE,
         layout: lineLayout,
         paint: {
-          'line-color': PALETTE.accent,
-          'line-width': byZoom(26, 90),
-          'line-blur': byZoom(18, 70),
-          'line-opacity': 0.32,
+          'line-color': PALETTE.glow,
+          'line-width': byZoom(24, 84),
+          'line-blur': byZoom(18, 66),
+          'line-opacity': 0.2,
         },
       },
       BUILDING_WALLS,
@@ -84,10 +84,10 @@ export class RouteGlow {
         source: SRC_LINE,
         layout: lineLayout,
         paint: {
-          'line-color': PALETTE.accent,
-          'line-width': byZoom(9, 26),
-          'line-blur': byZoom(5, 16),
-          'line-opacity': 0.75,
+          'line-color': PALETTE.glow,
+          'line-width': byZoom(7, 20),
+          'line-blur': byZoom(4, 13),
+          'line-opacity': 0.6,
         },
       },
       ANCHOR_LABELS,
@@ -98,7 +98,7 @@ export class RouteGlow {
         type: 'line',
         source: SRC_LINE,
         layout: lineLayout,
-        paint: { 'line-color': PALETTE.accent, 'line-width': byZoom(2.6, 7) },
+        paint: { 'line-color': PALETTE.accent, 'line-width': byZoom(1.8, 4.6) },
       },
       ANCHOR_LABELS,
     );
@@ -108,7 +108,7 @@ export class RouteGlow {
         type: 'line',
         source: SRC_LINE,
         layout: lineLayout,
-        paint: { 'line-color': PALETTE.core, 'line-width': byZoom(0.8, 2.2), 'line-opacity': 0.95 },
+        paint: { 'line-color': PALETTE.core, 'line-width': byZoom(0.6, 1.5), 'line-opacity': 0.95 },
       },
       ANCHOR_LABELS,
     );
@@ -118,8 +118,8 @@ export class RouteGlow {
         type: 'circle',
         source: SRC_HEAD,
         paint: {
-          'circle-color': PALETTE.accent,
-          'circle-radius': byZoom(10, 26),
+          'circle-color': PALETTE.glow,
+          'circle-radius': byZoom(9, 22),
           'circle-blur': 1,
           'circle-opacity': 0.8,
           'circle-pitch-alignment': 'map',
