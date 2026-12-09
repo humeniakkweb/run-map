@@ -1,7 +1,7 @@
 import { BatteryCharging, Check, Plug, Star, Zap } from 'lucide-react';
 import { PORT_STATUS_LABEL, STATUS_LABEL, type ChargingPortInfo, type ChargingStation, type StationConcept } from '@/data/stations';
 import { rangeKm, vehicleName, type Vehicle } from '@/data/vehicles';
-import { cx, km, num1 } from '@/lib/format';
+import { cx, km, num1, numSmart } from '@/lib/format';
 import { distanceTo } from '@/state/selectors';
 import { CarSide } from './CarVisual';
 import { DemoBadge } from './primitives';
@@ -57,7 +57,7 @@ export function StationVisual({ concept, className, label = true }: { concept: S
         ))}
       </svg>
       {label && (
-        <span className="absolute bottom-2 left-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-muted">Концептуальна візуалізація</span>
+        <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-muted">Концептуальна візуалізація</span>
       )}
     </div>
   );
@@ -186,7 +186,7 @@ export function VehicleCard({ vehicle: v, selected, onSelect }: { vehicle: Vehic
         </div>
         <div className="text-right text-[12px] text-muted">
           <div>
-            <span className="num font-semibold text-ink">{v.batteryKwh}</span> кВт·год · <span className="num font-semibold text-ink">{v.maxDcKw}</span> кВт DC
+            <span className="num font-semibold text-ink">{numSmart(v.batteryKwh)}</span> кВт·год · <span className="num font-semibold text-ink">{v.maxDcKw}</span> кВт DC
           </div>
           <div>{v.connectors.join(' · ')}</div>
         </div>

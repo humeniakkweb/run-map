@@ -9,6 +9,8 @@ export const uah0 = (n: number) => `${nf0.format(Math.round(n))} ₴`;
 export const kwh = (n: number) => `${nf1.format(n)} кВт·год`;
 export const num1 = (n: number) => nf1.format(n);
 export const num2 = (n: number) => nf2.format(n);
+/** Ціле — без дробу, інакше один знак після коми (83,7). */
+export const numSmart = (n: number) => (Number.isInteger(n) ? String(n) : nf1.format(n));
 export const num0 = (n: number) => nf0.format(Math.round(n));
 
 export function km(m: number) {

@@ -13,7 +13,7 @@ import { DemoBadge, Metric, PrimaryButton, SecondaryButton, TabTitle } from '@/c
 import { stationById } from '@/data/stations';
 import { vehicleName } from '@/data/vehicles';
 import { useT } from '@/lib/i18n';
-import { clock, cx, minutes, num1, num2, relativeDay, uah } from '@/lib/format';
+import { clock, cx, minutes, num1, num2, numSmart, relativeDay, uah } from '@/lib/format';
 import { SIM_SPEED, remainingMinutes } from '@/sim/charging';
 import { isCompatible, useApp, useUi, useVehicle } from '@/state/store';
 import { distanceTo } from '@/state/selectors';
@@ -59,7 +59,7 @@ function ChargeStart() {
             </div>
           </div>
           <div className="text-right text-[12px] text-muted">
-            <div><span className="num text-ink">{vehicle.batteryKwh}</span> кВт·год</div>
+            <div><span className="num text-ink">{numSmart(vehicle.batteryKwh)}</span> кВт·год</div>
             <div>до <span className="num text-ink">{vehicle.maxDcKw}</span> кВт DC</div>
           </div>
         </div>
