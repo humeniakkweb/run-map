@@ -50,6 +50,7 @@ export class MapEngine {
   private routeAbort: AbortController | null = null;
   private camRaf = 0;
   private loaded = false;
+  private visibleIds: Set<string> | null = null;
   private destroyed = false;
 
   constructor(opts: MapEngineOptions) {
@@ -62,7 +63,8 @@ export class MapEngine {
       minZoom: 10,
       maxZoom: 19.5,
       attributionControl: false,
-      canvasContextAttributes: { antialias: true },
+      // preserveDrawingBuffer: Liquid Glass-компоненти читають кадр карти, щоб заломлювати його
+      canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true },
       dragRotate: true,
       touchPitch: true,
       pitchWithRotate: true,
@@ -91,6 +93,7 @@ export class MapEngine {
       this.envGlow.add();
       this.routeGlow.add();
       this.stations.add();
+      if (this.visibleIds) this.stations.setVisible(this.visibleIds);
       this.loaded = true;
       this.ev.onReady?.();
       this.emitCamera();
@@ -118,7 +121,24 @@ export class MapEngine {
 
   // ── станції й маршрути ───────────────────────────────────────────────
 
+  get selectedId() {
+    return this.selected?.id ?? null;
+  }
+
+  /** Фільтри застосунку: які маркери показувати. */
+  setVisibleStations(ids: Iterable<string>) {
+    this.visibleIds = new Set(ids);
+    if (this.loaded) this.stations.setVisible(this.visibleIds);
+  }
+
+  /** Переліт до точки (геолокація, «до мене»). */
+  flyTo(lngLat: [number, number], zoom = 16.2) {
+    this.camera.stopCinematic();
+    this.map.flyTo({ center: lngLat, zoom, speed: 0.9, essential: true });
+  }
+
   selectStation(id: string) {
+    if (this.selected?.id === id) return;
     const s = this.stations.get(id);
     if (!s) return;
     this.selected = s;
@@ -171,6 +191,7 @@ export class MapEngine {
   }
 
   deselect() {
+    if (!this.selected && !this.routeAbort) return;
     this.routeAbort?.abort();
     this.routeAbort = null;
     this.selected = null;

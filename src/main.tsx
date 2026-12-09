@@ -1,13 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PlugoMap } from './components/PlugoMap';
 import './styles.css';
 import { applyCssTokens } from './theme/tokens';
+import { App } from './app/App';
 
 applyCssTokens();
+document.documentElement.classList.add('dark');
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <PlugoMap />
+    <App />
   </StrictMode>,
 );

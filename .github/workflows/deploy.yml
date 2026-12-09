@@ -22,11 +22,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - run: npm install --no-audit --no-fund 2>&1 | tee install.log
       - name: TypeScript check
-        run: npm run typecheck
+        run: |
+          set -o pipefail
+          npm run typecheck 2>&1 | tee typecheck.log
       - name: Production build
-        run: npx vite build
+        run: |
+          set -o pipefail
+          npx vite build 2>&1 | tee build.log
+      - name: Report failure
+        if: failure()
+        # Повний хвіст логів — однією анотацією, щоб помилку було видно без входу в GitHub
+        run: |
+          for f in install.log typecheck.log build.log; do
+            [ -f "$f" ] || continue
+            msg=$(tail -c 6000 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=$f::$msg"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

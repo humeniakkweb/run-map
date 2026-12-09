@@ -1,85 +1,153 @@
+@import "tailwindcss";
+
 /*
-  PLUGO · UI поверх карти — Neon Mint.
-  Усі кольори приходять з design tokens (src/theme/tokens.ts → applyCssTokens() → --c-*).
-  Тут лише похідні: прозорість акценту через color-mix.
+  PLUGO · Stage 02 — Liquid Glass Design Language.
+  Кольори: src/theme/tokens.ts → applyCssTokens() → CSS-змінні --c-* → Tailwind (@theme inline).
+  Liquid Glass UI kit (src/components/liquid-glass) — для кнопок, вкладок, пошуку, перемикачів, діалогів, тостів.
+  Власні матеріали .lg--clear / .lg--regular / .lg--tinted — для плаваючих панелей (шторка, капсули, таб-бар).
 */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--c-background);
+  --color-surface: var(--c-surface);
+  --color-surface-raised: var(--c-surface-raised);
+  --color-surface-sunken: var(--c-surface-sunken);
+  --color-mint: var(--c-accent);
+  --color-mint-deep: var(--c-accent-secondary);
+  --color-highlight: var(--c-highlight);
+  --color-ink: var(--c-text-primary);
+  --color-muted: var(--c-text-secondary);
+  --color-faint: var(--c-text-tertiary);
+  --color-on-mint: var(--c-on-accent);
+  --color-error: var(--c-error);
+  --color-warning: var(--c-warning);
+  --color-line: var(--c-line);
+  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-num: 'Space Grotesk', 'Manrope', ui-monospace, sans-serif;
+}
+
 :root {
-  --bg: var(--c-background);
-  --glass: var(--c-glass);
-  --glass-strong: var(--c-glass-strong);
-  --line: var(--c-line);
-  --ink: var(--c-text-primary);
-  --muted: var(--c-text-secondary);
+  color-scheme: dark;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 76px;
   --accent: var(--c-accent);
-  --accent-2: var(--c-accent-secondary);
-  --core: var(--c-route-core);
+  --core: var(--c-highlight);
   --glow: var(--c-glow);
   --on-accent: var(--c-on-accent);
-  --accent-a06: color-mix(in srgb, var(--c-accent) 6%, transparent);
+  --ink: var(--c-text-primary);
+  --muted: var(--c-text-secondary);
+  --bg: var(--c-background);
+  --line: var(--c-line);
   --accent-a14: color-mix(in srgb, var(--c-accent) 14%, transparent);
   --accent-a25: color-mix(in srgb, var(--c-accent) 25%, transparent);
   --accent-a40: color-mix(in srgb, var(--c-accent) 40%, transparent);
   --accent-a55: color-mix(in srgb, var(--c-glow) 55%, transparent);
-  --radius: 18px;
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-t: env(safe-area-inset-top, 0px);
-  color-scheme: dark;
 }
-* { box-sizing: border-box; }
-html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
-body { font: 15px/1.45 Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
-button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+html, body, #root { height: 100%; background: var(--c-background); overflow: hidden; overscroll-behavior: none; }
+body { font-family: var(--font-sans); color: var(--c-text-primary); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.num { font-family: Doto, ui-monospace, monospace; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.num--accent { color: var(--accent); }
+.scroll-y { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.scroll-y::-webkit-scrollbar, .scroll-x::-webkit-scrollbar { display: none; }
+.scroll-x { overflow-x: auto; scrollbar-width: none; }
 
-.plugo { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
-.plugo__map { position: absolute; inset: 0; }
+/* ═══════════════ Liquid Glass — власні матеріали для панелей ═══════════════
+   Шари: тонована підкладка + backdrop (розмиття, насичення, у Chromium — SVG-заломлення країв)
+   + Fresnel-обідок (::before, градієнтна рамка, яскравіша згори) + specular-відблиск (::after,
+   слідує за пальцем через --hx/--hy) + внутрішні тіні. Без підтримки backdrop-filter — щільна підкладка. */
+.lg {
+  --lg-tint: rgba(17, 19, 19, 0.6);
+  --lg-blur: 22px;
+  --lg-sat: 1.6;
+  --lg-radius: 28px;
+  --hx: 30%;
+  --hy: 0%;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--lg-radius);
+  background: var(--lg-tint);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.05),
+    inset 0 0 22px -10px rgba(255, 255, 255, 0.12),
+    inset 0 -24px 32px -28px rgba(0, 0, 0, 0.7),
+    0 18px 50px -12px rgba(0, 0, 0, 0.6),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.lg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 28%, rgba(255, 255, 255, 0) 52%, rgba(196, 255, 235, 0.08) 78%, rgba(196, 255, 235, 0.32));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+.lg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 60% at var(--hx) var(--hy), rgba(255, 255, 255, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 38%);
+  pointer-events: none;
+  z-index: 0;
+  transition: background-position 0.3s;
+}
+.lg > * { position: relative; z-index: 2; }
+.lg--clear { --lg-tint: rgba(17, 19, 19, 0.22); --lg-blur: 8px; --lg-sat: 1.9; }
+.lg--regular { --lg-tint: rgba(17, 19, 19, 0.62); --lg-blur: 22px; --lg-sat: 1.6; }
+.lg--tinted {
+  --lg-tint: color-mix(in srgb, var(--c-accent) 16%, rgba(6, 20, 16, 0.55));
+  --lg-blur: 16px;
+  --lg-sat: 1.8;
+  box-shadow:
+    inset 0 1px 0.5px rgba(196, 255, 235, 0.5),
+    inset 0 0 24px -8px color-mix(in srgb, var(--c-accent) 45%, transparent),
+    0 14px 40px -12px color-mix(in srgb, var(--c-accent) 45%, transparent),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.lg--tinted::before { background: linear-gradient(160deg, rgba(196, 255, 235, 0.9), rgba(0, 245, 181, 0.2) 40%, rgba(0, 245, 181, 0.05) 60%, rgba(196, 255, 235, 0.55)); }
+/* Chromium: справжнє заломлення країв (SVG feDisplacementMap у backdrop-filter). */
+.lg-refract .lg--clear { backdrop-filter: url(#lg-refract-strong) blur(var(--lg-blur)) saturate(var(--lg-sat)); }
+.lg-refract .lg--regular, .lg-refract .lg--tinted { backdrop-filter: url(#lg-refract) blur(var(--lg-blur)) saturate(var(--lg-sat)); }
+/* Liquid morphing при натисканні */
+.lg-press { transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.3, 1), border-radius 0.45s cubic-bezier(0.2, 1.4, 0.3, 1); }
+.lg-press:active { transform: scale(0.965, 0.94); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg { background: rgba(17, 19, 19, 0.94); }
+  .lg--tinted { background: color-mix(in srgb, var(--c-accent) 22%, #0b1512); }
+}
+/* Reduced transparency: матеріали стають щільними */
+.reduce-transparency .lg { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--c-surface); }
+.reduce-transparency .lg--tinted { background: color-mix(in srgb, var(--c-accent) 18%, var(--c-surface)); }
+.reduce-transparency .lg::after { display: none; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
 
-/* ── бренд ── */
-.brand {
-  position: absolute; top: calc(14px + var(--safe-t)); left: 14px; z-index: 5;
-  display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px;
-  border-radius: 14px; background: var(--glass); border: 1px solid var(--line);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-.brand__mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--accent); color: var(--on-accent); }
-.brand__name { font-weight: 800; letter-spacing: 0.14em; font-size: 13px; }
-.brand__chip { font-size: 11px; color: var(--muted); padding-left: 8px; border-left: 1px solid var(--line); }
+/* Скелетон */
+.skeleton { background: linear-gradient(100deg, rgba(255,255,255,.04) 30%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 70%); background-size: 300% 100%; animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* ── керування ── */
-.controls {
-  position: absolute; z-index: 5; right: 12px; top: calc(70px + var(--safe-t));
-  display: flex; flex-direction: column; gap: 8px;
-}
-.controls__group {
-  display: flex; flex-direction: column; padding: 3px; gap: 2px; border-radius: 15px;
-  background: var(--glass); border: 1px solid var(--line);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-}
-.controls button {
-  width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent;
-  display: grid; place-items: center; color: var(--ink); transition: background .2s, color .2s;
-}
-.controls button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); }
-.controls button:disabled { opacity: .35; cursor: default; }
-.controls button.is-on { background: var(--accent); color: var(--on-accent); }
-.controls__seg button { font-size: 13px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
-.compass svg { transition: transform .15s linear; }
-.compass__n { fill: var(--accent); }
-.compass__s { fill: var(--muted); }
-
-/* ── підказки ── */
-.hint {
-  position: absolute; z-index: 4; left: 50%; bottom: calc(40px + var(--safe-b)); transform: translateX(-50%);
-  margin: 0; padding: 10px 16px; border-radius: 999px; white-space: nowrap;
-  font-size: 13px; font-weight: 600; color: var(--ink);
-  background: var(--glass); border: 1px solid var(--line);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  animation: fade-up .5s ease both;
-}
-.hint--cine { color: var(--core); border-color: var(--accent-a40); }
+/* Перебіг енергії на екрані заряджання */
+@keyframes flow-dash { to { stroke-dashoffset: -48; } }
+.energy-flow { stroke-dasharray: 6 18; animation: flow-dash 1.2s linear infinite; }
+@keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.breathe { animation: breathe 2.4s ease-in-out infinite; }
 
 /* ── маркери станцій ── */
 .plugo-marker {
@@ -92,6 +160,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   transition: transform .25s, border-color .25s, background .25s;
 }
 .plugo-marker__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); transition: background .25s; }
+.plugo-marker--available .plugo-marker__dot { background: var(--accent); box-shadow: 0 0 6px 1px var(--accent-a40); }
 .plugo-marker--limited .plugo-marker__dot { background: var(--c-status-limited); }
 .plugo-marker--busy .plugo-marker__dot { background: var(--c-status-busy); }
 .plugo-marker--offline .plugo-marker__dot { background: var(--c-status-offline); }
@@ -99,10 +168,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .plugo-marker__kw {
   position: absolute; left: 50%; bottom: 40px; transform: translate(-50%, 6px); opacity: 0;
   padding: 4px 8px; border-radius: 8px; white-space: nowrap;
-  font: 900 13px Doto, ui-monospace, monospace; color: var(--on-accent); background: var(--accent);
+  font: 700 12px var(--font-num); color: var(--on-accent); background: var(--accent);
   transition: opacity .25s, transform .25s; pointer-events: none;
 }
-.plugo-marker__kw small { font: 700 9px Manrope, sans-serif; margin-left: 2px; }
+.plugo-marker__kw small { font: 700 9px var(--font-sans); margin-left: 2px; }
 .plugo-marker__pulse { position: absolute; width: 22px; height: 22px; border-radius: 50%; opacity: 0; }
 
 .plugo-marker.is-selected .plugo-marker__ring {
@@ -120,72 +189,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   background: rgba(16, 16, 17, .85); border: 1px solid var(--line); color: var(--ink); white-space: nowrap;
 }
 
-/* ── картка станції ── */
-.popup {
-  position: absolute; z-index: 6; left: 10px; right: 10px; bottom: calc(10px + var(--safe-b));
-  padding: 16px 16px 14px; border-radius: 24px;
-  background: var(--glass-strong); border: 1px solid var(--line);
-  backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
-  animation: popup-in .45s cubic-bezier(.2, .9, .25, 1.05) both;
-  max-height: calc(100dvh - 90px); overflow-y: auto;
-}
-.popup__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.popup__meta { display: flex; align-items: center; gap: 8px; }
-.popup__actions { display: flex; align-items: center; gap: 6px; }
-.details-btn { display: none; height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); font-size: 12px; font-weight: 700; color: var(--ink); }
-.popup__title { margin: 8px 0 2px; font-size: 21px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
-.popup__addr { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
-.chips li { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; color: var(--ink); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
-.icon-btn {
-  width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line);
-  background: rgba(255, 255, 255, .04); display: grid; place-items: center;
-}
-.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink); }
-.status__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.status--available .status__dot { background: var(--c-status-available); }
-.status--limited .status__dot { background: var(--c-status-limited); }
-.status--busy .status__dot { background: var(--c-status-busy); }
-.status--offline .status__dot { background: var(--c-status-offline); }
-.demo-badge {
-  font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  padding: 3px 7px; border-radius: 6px; color: var(--core); background: var(--accent-a14); border: 1px solid var(--accent-a40);
-}
-
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
-.stat { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); min-width: 0; }
-.stat dt { font-size: 11px; color: var(--muted); }
-.stat dd { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
-.stat dd .num { font-size: 22px; line-height: 1.05; }
-.stat dd small { font-size: 11px; color: var(--muted); }
-
-.route { min-height: 66px; padding: 12px; border-radius: 14px; background: var(--accent-a06); border: 1px solid var(--accent-a25); margin-bottom: 12px; }
-.route__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.route__label { font-size: 11px; color: var(--muted); }
-.route__value { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; }
-.route__value .num { font-size: 28px; line-height: 1; }
-.route__value small { font-size: 12px; color: var(--muted); }
-.route__from { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
-.route__loading { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; color: var(--ink); }
-.route__error { display: flex; gap: 10px; color: var(--c-warning); font-size: 13px; }
-.route__error svg { flex: none; margin-top: 2px; }
-.route__error p { margin: 0 0 4px; }
-.link-btn { border: 0; background: none; padding: 6px 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-
-.btn-primary {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px;
-  border: 0; border-radius: 15px; background: var(--accent); color: var(--on-accent);
-  font-weight: 800; font-size: 15px; text-decoration: none;
-  box-shadow: 0 8px 30px var(--accent-a25);
-}
-
-.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .15); border-top-color: var(--accent); animation: spin .8s linear infinite; }
-.spinner--lg { width: 34px; height: 34px; border-width: 3px; }
-
-.overlay { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; align-content: center; gap: 14px; background: var(--bg); text-align: center; padding: 24px; }
-.overlay--error p { margin: 0; max-width: 300px; color: var(--ink); }
-.overlay--error .btn-primary { width: auto; padding: 0 22px; }
+.plugo-marker.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.plugo-marker { transition: opacity .3s, visibility .3s; }
 
 /* атрибуція MapLibre — у темній палітрі */
 .maplibregl-ctrl-attrib { background: rgba(8, 8, 8, .72) !important; font-size: 10px; }
@@ -194,43 +199,5 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.6); }
 .maplibregl-ctrl-bottom-left { margin-bottom: var(--safe-b); }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+
 @keyframes pulse { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(3.4); opacity: 0; } }
-@keyframes popup-in { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
-@keyframes fade-up { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
-
-/* ── десктоп ── */
-@media (min-width: 720px) {
-  .brand { top: 20px; left: 20px; }
-  .controls { top: auto; right: auto; left: 50%; bottom: 24px; transform: translateX(-50%); flex-direction: row; }
-  .controls__group { flex-direction: row; }
-  .hint { bottom: 92px; }
-  .popup { left: auto; right: 20px; top: 20px; bottom: auto; width: 360px; max-height: calc(100dvh - 40px); }
-}
-
-/* мобільний: коли відкрита картка, підказка й нижні контроли не потрібні */
-/* мобільний: з відкритою карткою лишаємо тільки 2D/3D і компас — решта ховається, щоб не перекривалось */
-@media (max-width: 719px) {
-  .has-popup .controls__group--extra { display: none; }
-  /* компактна картка: карта лишається головною на вертикальному екрані */
-  .popup { padding: 12px 14px 12px; border-radius: 22px; }
-  .popup__title { font-size: 19px; margin-top: 6px; }
-  .popup__addr { font-size: 12px; margin-bottom: 6px; }
-  .chips { margin-bottom: 10px; }
-  .stats { gap: 6px; margin-bottom: 10px; }
-  .stat { padding: 8px 10px; border-radius: 12px; }
-  .stat dd .num { font-size: 20px; }
-  .route { min-height: 0; padding: 10px 12px; margin-bottom: 10px; }
-  .route__value .num { font-size: 22px; }
-  .route__from { margin-top: 4px; font-size: 10.5px; }
-  .btn-primary { height: 44px; }
-  .details-btn { display: block; }
-  .popup.is-collapsed .popup__addr,
-  .popup.is-collapsed .chips,
-  .popup.is-collapsed .stats { display: none; }
-  .popup.is-collapsed .popup__title { margin-bottom: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-}

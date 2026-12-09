@@ -1,5 +1,5 @@
 /**
- * PLUGO design tokens — Neon Mint.
+ * PLUGO design tokens — Neon Mint · Liquid Glass (Stage 02).
  * Єдине джерело кольорів: їх читають і стиль карти (MapLibre), і UI (через CSS-змінні,
  * які applyCssTokens() записує в :root). У CSS немає жодного «сирого» кольору акценту.
  */
@@ -7,7 +7,8 @@ export const color = {
   // бренд
   accent: '#00F5B5', //       Primary Accent
   accentSecondary: '#00B88A', // Secondary Accent
-  routeCore: '#C4FFEB', //    Route Core
+  routeCore: '#C4FFEB', //    Route Core / Highlight
+  highlight: '#C4FFEB',
   glow: '#00F5B5', //         Glow
   onAccent: '#00261C', //     текст на акцентних кнопках
 
@@ -31,9 +32,15 @@ export const color = {
   mapLabelMajor: '#6B7275',
   mapLabelWater: '#2E4A52',
 
+  // поверхні UI
+  surface: '#111313',
+  surfaceRaised: '#171A1A',
+  surfaceSunken: '#0B0C0C',
+
   // текст
-  textPrimary: '#F5F5F5',
-  textSecondary: '#777D80',
+  textPrimary: '#F2F4F3',
+  textSecondary: '#929B98',
+  textTertiary: '#5E6664',
 
   // UI
   glass: 'rgba(12, 13, 14, 0.74)',
@@ -42,10 +49,11 @@ export const color = {
 
   // статуси станцій (не акцент — окрема семантика)
   statusAvailable: '#00F5B5',
-  statusLimited: '#E8C66A',
-  statusBusy: '#FF6B6B',
+  statusLimited: '#FFCC66',
+  statusBusy: '#FF5252',
   statusOffline: '#4C5255',
-  warning: '#E8C66A',
+  warning: '#FFCC66',
+  error: '#FF5252',
 } as const;
 
 /**
@@ -66,3 +74,23 @@ const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 export function applyCssTokens(root: HTMLElement = document.documentElement) {
   for (const [k, v] of Object.entries(color)) root.style.setProperty(`--c-${kebab(k)}`, v);
 }
+
+/** Типографіка: Manrope — інтерфейс, Space Grotesk — цифрові показники. */
+export const font = {
+  sans: "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif",
+  numeric: "'Space Grotesk', 'Manrope', ui-monospace, sans-serif",
+} as const;
+
+/** Liquid Glass матеріали — параметри для CSS (див. styles.css, .lg--*). */
+export const glass = {
+  clear: { tint: 'rgba(17, 19, 19, 0.22)', blur: 8, saturate: 1.9 },
+  regular: { tint: 'rgba(17, 19, 19, 0.6)', blur: 22, saturate: 1.6 },
+  tinted: { tint: 'rgba(0, 245, 181, 0.16)', blur: 16, saturate: 1.8 },
+} as const;
+
+/** Пружини для Motion — одна «фізика» на весь застосунок. */
+export const spring = {
+  soft: { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 },
+  snappy: { type: 'spring', stiffness: 420, damping: 34 },
+  sheet: { type: 'spring', stiffness: 320, damping: 36, mass: 1 },
+} as const;
