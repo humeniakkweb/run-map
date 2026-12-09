@@ -16,7 +16,7 @@ const SHELL_M = 0.6;
  * і кожен вищий ярус отримує менше світла. Дах не підсвічується.
  */
 const TIERS: { from: number; to: number; k: number }[] = [
-  { from: 0, to: 9, k: 1 },
+  { from: 0, to: 9, k: 0.9 },
   { from: 9, to: 20, k: 0.62 },
   { from: 20, to: 36, k: 0.34 },
   { from: 36, to: 60, k: 0.14 },
@@ -30,7 +30,7 @@ type Ring = Position[];
  *
  * Реалізація засобами MapLibre, без Three.js:
  *   1. querySourceFeatures бере реальні контури будівель із завантажених тайлів у bbox маршруту;
- *   2. для кожної рахується відстань центроїда до полілінії маршруту → інтенсивність (1 − d/R)^1.6;
+ *   2. для кожної рахується відстань центроїда до полілінії маршруту → інтенсивність (1 − d/R)^2;
  *   3. будівлі з ненульовою інтенсивністю малюються окремим fill-extrusion шаром-«оболонкою»,
  *      на SHELL_M ширшою за оригінал, з кольором за інтенсивністю.
  * Перерахунок — лише при зміні маршруту або коли догрузились нові тайли (на idle, з обмеженням частоти),
@@ -89,8 +89,8 @@ export class EnvironmentalGlow {
       0, '#1B1A19',
       0.2, '#261A12',
       0.45, '#3D2213',
-      0.7, '#5E3011',
-      1, '#8A4310',
+      0.7, '#552C11',
+      1, '#74390F',
     ];
   }
 
@@ -155,7 +155,7 @@ export class EnvironmentalGlow {
 
       const d = line.distanceTo(c);
       if (d >= ENV_GLOW_RADIUS_M) continue;
-      const glow = Math.pow(1 - d / ENV_GLOW_RADIUS_M, 1.6);
+      const glow = Math.pow(1 - d / ENV_GLOW_RADIUS_M, 2);
       if (glow < 0.04) continue;
 
       const base = Number(f.properties?.render_min_height ?? 0);
