@@ -48,7 +48,7 @@ export function GlassSearchBar({ stations, onPick, className }: { stations: Char
   return (
     <GlassSearch
       label="Пошук станцій"
-      placeholder="Станція, вулиця або район"
+      placeholder="Пошук станцій"
       layers={layers}
       empty="Нічого не знайдено — спробуйте змінити фільтри"
       tint={0.55}

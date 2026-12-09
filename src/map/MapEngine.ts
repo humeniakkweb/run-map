@@ -95,6 +95,8 @@ export class MapEngine {
       this.stations.add();
       if (this.visibleIds) this.stations.setVisible(this.visibleIds);
       this.loaded = true;
+      // атрибуція згорнута до кнопки (i) — розгортається за натисканням
+      this.map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
       this.ev.onReady?.();
       this.emitCamera();
     });
