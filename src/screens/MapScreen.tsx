@@ -1,6 +1,5 @@
-import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BatteryCharging, CalendarPlus, ChevronRight, Heart, Info, List, Map as MapIcon, MapPin, Route as RouteIcon, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { BatteryCharging, CalendarPlus, Heart, Info, List, Map as MapIcon, MapPin, Route as RouteIcon, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import { GlassButton } from '@/components/liquid-glass';
 import { GlassBottomSheet } from '@/components/ui/GlassBottomSheet';
 import { GlassMapControls } from '@/components/ui/GlassMapControls';
@@ -12,7 +11,7 @@ import { StationCard } from '@/components/ui/cards';
 import { EmptyState, GlassCapsule, Metric, PrimaryButton, SkeletonLoader } from '@/components/ui/primitives';
 import { stationById } from '@/data/stations';
 import { vehicleName } from '@/data/vehicles';
-import { km, minutes } from '@/lib/format';
+import { km } from '@/lib/format';
 import { mapRef } from '@/map/engineRef';
 import { START_POINT } from '@/map/config';
 import { activeFilterCount, useFilteredStations } from '@/state/selectors';
@@ -203,14 +202,9 @@ function StationSheetBody({ stationId }: { stationId: string }) {
   const fav = favorites.includes(stationId);
   const push = useUi((s) => s.push);
 
-  const routeLine = useMemo(() => {
-    if (route.status === 'ready') return `${km(route.route.distance)} · ${minutes(route.route.duration / 60)} автомобілем`;
-    return undefined;
-  }, [route]);
-
   return (
     <div data-station-sheet="">
-      <StationCard station={station} compact routeLine={routeLine} />
+      <StationCard station={station} compact onClick={() => push({ name: 'station', id: stationId })} />
       <div className="mt-3 rounded-[18px] bg-black/25 px-3 py-2.5" aria-live="polite">
         {route.status === 'loading' && (
           <div className="flex items-center gap-2.5 text-[13px] text-muted">
@@ -248,9 +242,6 @@ function StationSheetBody({ stationId }: { stationId: string }) {
           const on = toggleFavorite(stationId);
           notify.success(on ? 'Додано в улюблені' : 'Прибрано з улюблених', station.name);
         }} icon={<Heart className={fav ? 'fill-mint text-mint' : undefined} />} iconPosition="start" />
-        <GlassButton size="lg" onClick={() => push({ name: 'station', id: stationId })} icon={<ChevronRight />}>
-          Деталі
-        </GlassButton>
         <PrimaryButton className="flex-1" disabled={station.status === 'offline'} onClick={() => push({ name: 'booking', stationId })} icon={<CalendarPlus />}>
           Забронювати
         </PrimaryButton>

@@ -197,7 +197,7 @@ body { font-family: var(--font-sans); color: var(--c-text-primary); -webkit-font
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib-inner { color: var(--muted) !important; }
 .maplibregl-ctrl-attrib a { color: var(--muted) !important; }
 .maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.6); }
-.maplibregl-ctrl-bottom-left { margin-bottom: var(--safe-b); }
+.maplibregl-ctrl-bottom-left { margin-bottom: calc(var(--tabbar-h) + 24px + var(--safe-b)); }
 
 
 @keyframes pulse { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(3.4); opacity: 0; } }
