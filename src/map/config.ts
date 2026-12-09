@@ -38,7 +38,7 @@ export const INITIAL_VIEW: {
   pitch: number;
   bearing: number;
 } = {
-  center: [30.5224, 50.4479],
+  center: [30.5236, 50.4483],
   zoom: 16,
   pitch: 60,
   bearing: -25,

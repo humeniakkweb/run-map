@@ -90,15 +90,33 @@ export class CameraController {
     const b = coords.reduce((acc, c) => acc.extend(c), new LngLatBounds(coords[0], coords[0]));
     const pad = this.getPadding();
     this.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+    const padding = {
+      top: (pad.top ?? 0) + 28,
+      bottom: (pad.bottom ?? 0) + 28,
+      left: (pad.left ?? 0) + 24,
+      right: (pad.right ?? 0) + 24,
+    };
+    // У 3D повертаємо камеру так, щоб маршрут займав якомога більше екрана
+    // (на вертикальному мобільному це часто означає «маршрут уздовж екрана»).
+    let bearing = 0;
+    if (this.mode === '3d') {
+      const current = this.map.getBearing();
+      let best = -Infinity;
+      for (let i = -4; i <= 4; i++) {
+        const cand = current + i * 22.5;
+        const cam = this.map.cameraForBounds(b, { padding, bearing: cand });
+        // невеликий штраф за поворот — без зайвого «кружляння» камери
+        const score = (cam?.zoom ?? -Infinity) - Math.abs(i) * 0.04;
+        if (score > best) {
+          best = score;
+          bearing = cand;
+        }
+      }
+    }
     this.map.fitBounds(b, {
-      padding: {
-        top: (pad.top ?? 0) + 28,
-        bottom: (pad.bottom ?? 0) + 28,
-        left: (pad.left ?? 0) + 24,
-        right: (pad.right ?? 0) + 24,
-      },
+      padding,
       pitch: this.mode === '3d' ? 52 : 0,
-      bearing: this.mode === '3d' ? this.map.getBearing() : 0,
+      bearing,
       maxZoom: 16.4,
       duration: 1600,
       essential: true,

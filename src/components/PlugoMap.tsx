@@ -38,7 +38,12 @@ export function PlugoMap() {
         getPadding: () => {
           const w = el.clientWidth;
           const open = popupOpenRef.current;
-          if (w < MOBILE_MAX) return { top: 84, left: 12, right: 72, bottom: open ? 330 : 90 };
+          if (w < MOBILE_MAX) {
+            // реальна висота картки (вона компактна, але залежить від вмісту)
+            const card = el.parentElement?.querySelector<HTMLElement>('.popup');
+            const cardH = open ? (card?.offsetHeight ?? 320) + 10 : 90;
+            return { top: 84, left: 12, right: 64, bottom: cardH };
+          }
           return { top: 40, left: 40, right: open ? 420 : 40, bottom: 110 };
         },
         events: {
